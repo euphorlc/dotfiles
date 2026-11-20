@@ -1,0 +1,182 @@
+# .dotfiles/.config/starship_vulcan.toml
+# Vulcan Starship theme — powerline aesthetic
+"$schema" = 'https://starship.rs/config-schema.json'
+
+palette = 'vulcan'
+
+[palettes.vulcan]
+color_base = '#1C2638'
+color_cyan = '#23495D'
+color_teal = '#39707A'
+color_seafoam = '#95E0CC'
+color_mint = '#DAF2E9'
+color_crimson = '#9B222B'
+color_red = '#F14E52'
+
+# Powerline format using vulcan palette
+format = """\
+[█](color_cyan)\
+$os\
+$username\
+[](bg:color_mint fg:color_cyan)\
+$directory\
+[](fg:color_mint bg:color_red)\
+$git_branch\
+$git_status\
+[](fg:color_red bg:color_teal)\
+$c\
+$rust\
+$golang\
+$nodejs\
+$php\
+$java\
+$kotlin\
+$haskell\
+$python\
+[](fg:color_teal bg:color_base)\
+$docker_context\
+$conda\
+[](fg:color_base bg:color_seafoam)\
+$time\
+[█ ](fg:color_seafoam)\
+$line_break$character"""
+
+# OS module
+[os]
+disabled = false
+style = "bg:color_cyan fg:color_mint"
+
+# OS symbols
+[os.symbols]
+Windows = "󰍲"
+Ubuntu = "󰕈"
+SUSE = ""
+Raspbian = "󰐿"
+Mint = "󰣭"
+Macos = "󰀵"
+Manjaro = ""
+Linux = "󰌽"
+Kali = ""
+Gentoo = "󰣨"
+Fedora = "󰣛"
+Alpine = ""
+Amazon = ""
+Android = ""
+Arch = "󰣇"
+Artix = "󰣇"
+EndeavourOS = ""
+CentOS = ""
+Debian = ""
+Redhat = "󱄛"
+RedHatEnterprise = "󱄛"
+
+# Username module
+[username]
+show_always = true
+style_user = "bg:color_cyan fg:color_mint"
+style_root = "bg:color_crimson fg:color_mint"
+format = '[  $user ]($style)'
+
+# Directory module
+[directory]
+style = "fg:color_base bg:color_mint"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+# Directory substitutions
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = "󰝚 "
+"Pictures" = " "
+"Developer" = "󰲋 "
+
+# Git branch module
+[git_branch]
+symbol = ""
+style = "bg:color_red"
+format = '[[ $symbol $branch ](fg:color_mint bg:color_red)]($style)'
+
+# Git status module
+[git_status]
+style = "bg:color_red"
+format = '[[($all_status$ahead_behind )](fg:color_mint bg:color_red)]($style)'
+
+# Language modules
+[nodejs]
+symbol = ""
+style = "bg:color_teal"
+format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+
+[c]
+symbol = " "
+style = "bg:color_teal"
+format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+
+[rust]
+symbol = ""
+style = "bg:color_teal"
+format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+
+[golang]
+symbol = ""
+style = "bg:color_teal"
+format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+
+[php]
+symbol = ""
+style = "bg:color_teal"
+format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+
+[java]
+symbol = " "
+style = "bg:color_teal"
+format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+
+[kotlin]
+symbol = ""
+style = "bg:color_teal"
+format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+
+[haskell]
+symbol = ""
+style = "bg:color_teal"
+format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+
+[python]
+symbol = ""
+style = "bg:color_teal"
+format = '[[ ${symbol} (${version})( \($virtualenv\)) ](fg:color_mint bg:color_teal)]($style)'
+
+# Docker context module
+[docker_context]
+symbol = ""
+style = "bg:color_base"
+format = '[[ $symbol( $context) ](fg:color_seafoam bg:color_base)]($style)'
+
+# Conda module
+[conda]
+style = "bg:color_base"
+format = '[[ $symbol( $environment) ](fg:color_seafoam bg:color_base)]($style)'
+
+# Time module
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:color_seafoam"
+format = '[[  $time ](fg:color_base bg:color_seafoam)]($style)'
+
+# Line break module
+[line_break]
+disabled = false
+
+# Character module
+[character]
+disabled = false
+success_symbol = '[▸](bold fg:color_seafoam)'
+error_symbol = '[▸](bold fg:color_red)'
+vimcmd_symbol = '[◂](bold fg:color_seafoam)'
+vimcmd_replace_one_symbol = '[◂](bold fg:color_teal)'
+vimcmd_replace_symbol = '[◂](bold fg:color_teal)'
+vimcmd_visual_symbol = '[◂](bold fg:color_crimson)'
