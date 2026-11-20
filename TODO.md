@@ -4,8 +4,6 @@
 
 ## Next
 
-- [ ] Add a README.md with setup instructions
-
 ## Later / Ideas
 
 - [ ] Add support for a third theme
@@ -24,3 +22,4 @@
 - [x] Add create-container_preview.sh
 - [x] Update bootstrap_preview.sh (simplified)
 - [x] Update AGENTS.md with two-script workflow
+- [x] Add README.md with installation instructions
