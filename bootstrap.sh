@@ -34,10 +34,10 @@ else
 fi
 
 # UI helpers
-ok()   { printf "  ${C_GREEN}✔${C_RESET} %s\n" "$*"; }
-info() { printf "  ${C_CYAN}➜${C_RESET} %s\n" "$*"; }
-warn() { printf "  ${C_YELLOW}⚠${C_RESET} %s\n" "$*"; }
-err()  { printf "  ${C_RED}✖${C_RESET} %s\n" "$*" >&2; }
+ok()   { printf "  ${C_GREEN}[OK]${C_RESET} %s\n" "$*"; }
+info() { printf "  ${C_CYAN}->${C_RESET} %s\n" "$*"; }
+warn() { printf "  ${C_YELLOW}[!]${C_RESET} %s\n" "$*"; }
+err()  { printf "  ${C_RED}[X]${C_RESET} %s\n" "$*" >&2; }
 
 # Calculate visible length of string (strips ANSI codes)
 vislen() {

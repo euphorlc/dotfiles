@@ -25,10 +25,10 @@ else
 fi
 
 # UI helpers
-ok()   { printf "  ${C_GREEN}✔${C_RESET} %s\n" "$*"; }
-info() { printf "  ${C_CYAN}➜${C_RESET} %s\n" "$*"; }
-warn() { printf "  ${C_YELLOW}⚠${C_RESET} %s\n" "$*"; }
-err()  { printf "  ${C_RED}✖${C_RESET} %s\n" "$*" >&2; }
+ok()   { printf "  ${C_GREEN}[OK]${C_RESET} %s\n" "$*"; }
+info() { printf "  ${C_CYAN}->${C_RESET} %s\n" "$*"; }
+warn() { printf "  ${C_YELLOW}[!]${C_RESET} %s\n" "$*"; }
+err()  { printf "  ${C_RED}[X]${C_RESET} %s\n" "$*" >&2; }
 
 # Calculate visible length of string (strips ANSI codes)
 vislen() {
@@ -177,7 +177,7 @@ do_finish() {
 main() {
     detect_environment
     banner
-    printf "  ${C_YELLOW}⚠${C_RESET} Preview mode — nothing will be installed or modified.\n\n"
+    printf "  ${C_YELLOW}[!]${C_RESET} Preview mode — nothing will be installed or modified.\n\n"
     if [[ $IS_SILVERBLUE -eq 1 ]]; then
         info "${C_BOLD}Fedora Silverblue${C_RESET} detected (version $FEDORA_VERSION)"
         info "Will create a distrobox container for development."
