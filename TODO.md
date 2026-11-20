@@ -19,7 +19,8 @@
 - [x] Create AGENTS.md with repository documentation
 - [x] Add conventional commits convention
 - [x] Add small commit convention to AGENTS.md
-- [x] Add Silverblue environment detection to bootstrap.sh
-- [x] Add distrobox container creation on Silverblue
-- [x] Write host theme on Silverblue
-- [x] Update bootstrap_preview.sh with Silverblue flow
+- [x] Simplify bootstrap.sh to clone/theme/stow only
+- [x] Add create-container.sh for Silverblue distrobox
+- [x] Add create-container_preview.sh
+- [x] Update bootstrap_preview.sh (simplified)
+- [x] Update AGENTS.md with two-script workflow

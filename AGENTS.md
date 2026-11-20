@@ -20,8 +20,10 @@ dotfiles/
 │   ├── .tmux.conf                # tmux config (prefix, bindings, TPM)
 │   ├── .tmux_theme_mars.conf     # Mars tmux theme
 │   └── .tmux_theme_vulcan.conf   # Vulcan tmux theme
-├── bootstrap.sh                  # One-click install script
-├── bootstrap_preview.sh          # Dry-run preview (no mutations)
+├── bootstrap.sh                  # Clone repo, prompt theme, stow dotfiles
+├── bootstrap_preview.sh          # Dry-run preview for bootstrap.sh
+├── create-container.sh           # Create distrobox container (Silverblue)
+├── create-container_preview.sh   # Dry-run preview for create-container.sh
 ├── .stow-local-ignore            # Stow ignore patterns
 ├── .gitignore                    # Ignores fish_variables
 ├── AGENTS.md                     # This file
@@ -69,15 +71,23 @@ Prefer small, focused changes — one concern per commit. Split large changes in
 
 ## Silverblue & Distrobox Support
 
-On Fedora Silverblue (immutable host), `bootstrap.sh` detects the environment and creates a distrobox container for development:
+On Fedora Silverblue (immutable host), setup uses two scripts:
 
+**bootstrap.sh** (runs on host):
 1. Detects Silverblue via `/etc/os-release` (`VARIANT_ID=silverblue`) and `rpm-ostree` presence
-2. Prompts for container name (default: `dev-<theme>`)
-3. Creates container with `distrobox create --name <name> --image fedora:<version> --home ~/.local/share/distrobox-homes/<name>`
-4. Writes theme to both host `~/.env` and container `~/.env`
-5. Host theme works for user-level configs; container provides mutable development environment
+2. Prompts for host theme (mars/vulcan), writes to `~/.env`
+3. Stows dotfiles to host `$HOME`
+4. Prints hint to run `create-container.sh`
 
-On regular Linux/WSL, behavior is unchanged: prompts theme, writes `~/.env`, stows dotfiles.
+**create-container.sh** (creates development container):
+1. Verifies Silverblue environment
+2. Prompts for container name (default: `dev-<host-theme>`)
+3. Prompts for container theme (independent of host theme)
+4. Creates container with `distrobox create --name <name> --image fedora:<version> --home ~/.local/share/distrobox-homes/<name>`
+5. Writes container theme to container's `~/.env`
+6. Container shares host's home directory (dotfiles available via distrobox mount)
+
+Host and container can have different themes. On regular Linux/WSL, only `bootstrap.sh` is used.
 
 ## AI-Assisted Workflow
 

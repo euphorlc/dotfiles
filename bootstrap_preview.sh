@@ -2,15 +2,13 @@
 # .dotfiles/bootstrap_preview.sh
 # Dotfiles bootstrap preview (dummy)
 # Renders the same visuals as bootstrap.sh but performs no mutations:
-# no git clone, no stow, no file writes, no distrobox operations.
+# no git clone, no stow, no file writes.
 
 set -euo pipefail
 
 DOTFILES_DIR="$HOME/.dotfiles"
 ENV_FILE="$HOME/.env"
 PREVIEW=1
-IS_SILVERBLUE=0
-FEDORA_VERSION="41"
 readonly W=56
 
 # Colors (disabled when not a tty)
@@ -72,17 +70,6 @@ spinner() {
     printf "\r%*s\r" "$((W + 4))" ""
 }
 
-# Simulate environment detection
-detect_environment() {
-    if [[ -f /etc/os-release ]]; then
-        source /etc/os-release
-        if [[ "${VARIANT_ID:-}" == "silverblue" ]] && command -v rpm-ostree >/dev/null 2>&1; then
-            IS_SILVERBLUE=1
-            FEDORA_VERSION="${VERSION_ID:-41}"
-        fi
-    fi
-}
-
 # Simulated step 1: Check dependencies
 do_deps() {
     section "1/4 · Checking dependencies"
@@ -92,11 +79,6 @@ do_deps() {
     info "Checking for stow..."
     spinner 6 "resolving stow"
     ok "stow found (simulated)"
-    if [[ $IS_SILVERBLUE -eq 1 ]]; then
-        info "Checking for distrobox..."
-        spinner 6 "resolving distrobox"
-        ok "distrobox found (simulated)"
-    fi
 }
 
 # Simulated step 2: Clone repository
@@ -125,24 +107,8 @@ do_theme() {
             *) err "invalid choice: '$choice'" ;;
         esac
     done
-
-    if [[ $IS_SILVERBLUE -eq 1 ]]; then
-        local default_container="dev-$THEME"
-        local container_name=""
-        printf "\n  ${C_BOLD}Distrobox container name${C_RESET} ${C_DIM}[default: $default_container]:${C_RESET} "
-        read -r container_name || true
-        [[ -z "$container_name" ]] && container_name="$default_container"
-
-        info "[preview] would create distrobox container '$container_name'"
-        info "[preview]   image: fedora:$FEDORA_VERSION"
-        info "[preview]   home: $HOME/.local/share/distrobox-homes/$container_name"
-        info "[preview] would write theme '$THEME' to host $ENV_FILE"
-        info "[preview] would write theme '$THEME' to container ~/.env"
-        container_name="$container_name"  # for do_finish
-    else
-        spinner 5 "saving theme (simulated)"
-        ok "theme '$THEME' saved to $ENV_FILE (simulated)"
-    fi
+    spinner 5 "saving theme (simulated)"
+    ok "theme '$THEME' saved to $ENV_FILE (simulated)"
 }
 
 # Simulated step 4: Stow dotfiles
@@ -164,25 +130,24 @@ do_finish() {
     printf "\n${C_BOLD}${C_GREEN}╔"; printf '═%.0s' $(seq 1 "$W"); printf "╗${C_RESET}\n"
     boxline " ${C_BOLD}Bootstrap complete!${C_RESET}"
     boxline " ${C_DIM}Theme: ${C_BOLD}$theme_name${C_RESET}"
-    if [[ $IS_SILVERBLUE -eq 1 ]]; then
-        boxline " ${C_DIM}Container: ${C_BOLD}$container_name${C_RESET}"
-        boxline " ${C_DIM}Enter with: distrobox enter $container_name${C_RESET}"
-    else
-        boxline " ${C_DIM}Reload your shell or start a new terminal to apply.${C_RESET}"
+    boxline " ${C_DIM}Reload your shell or start a new terminal to apply.${C_RESET}"
+    
+    # Silverblue hint (simulated)
+    if [[ -f /etc/os-release ]]; then
+        source /etc/os-release
+        if [[ "${VARIANT_ID:-}" == "silverblue" ]] && command -v rpm-ostree >/dev/null 2>&1; then
+            boxline " ${C_DIM}Fedora Silverblue detected.${C_RESET}"
+            boxline " ${C_DIM}Run ${C_BOLD}create-container.sh${C_DIM} to create a dev container.${C_RESET}"
+        fi
     fi
+    
     boxline " ${C_DIM}(preview) nothing was changed on disk${C_RESET}"
     printf "${C_BOLD}${C_GREEN}╚"; printf '═%.0s' $(seq 1 "$W"); printf "╝${C_RESET}\n\n"
 }
 
 main() {
-    detect_environment
     banner
     printf "  ${C_YELLOW}[!]${C_RESET} Preview mode — nothing will be installed or modified.\n\n"
-    if [[ $IS_SILVERBLUE -eq 1 ]]; then
-        info "${C_BOLD}Fedora Silverblue${C_RESET} detected (version $FEDORA_VERSION)"
-        info "Will create a distrobox container for development."
-        printf "\n"
-    fi
     do_deps
     do_clone
     do_theme

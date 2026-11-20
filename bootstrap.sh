@@ -3,7 +3,6 @@
 # Dotfiles bootstrap script
 # Clones the dotfiles repository, lets you pick a terminal theme, and stows
 # everything into your home directory.
-# Supports Fedora Silverblue (distrobox containers) and regular Linux/WSL.
 
 set -euo pipefail
 
@@ -14,11 +13,6 @@ ENV_FILE="$HOME/.env"
 PREVIEW=0
 
 [[ "${1:-}" == "--preview" || "${1:-}" == "--dry-run" ]] && PREVIEW=1
-
-# Environment detection results
-IS_SILVERBLUE=0
-FEDORA_VERSION="41"
-container_name=""
 
 readonly W=56
 
@@ -89,27 +83,11 @@ require_cmd() {
     ok "$1 found"
 }
 
-# Detect environment (Silverblue vs regular Linux)
-detect_environment() {
-    IS_SILVERBLUE=0
-    FEDORA_VERSION="41"
-    if [[ -f /etc/os-release ]]; then
-        source /etc/os-release
-        if [[ "${VARIANT_ID:-}" == "silverblue" ]] && command -v rpm-ostree >/dev/null 2>&1; then
-            IS_SILVERBLUE=1
-            FEDORA_VERSION="${VERSION_ID:-41}"
-        fi
-    fi
-}
-
 # Step 1: Check dependencies
 do_deps() {
     section "1/4 · Checking dependencies"
     require_cmd git
     require_cmd stow
-    if [[ $IS_SILVERBLUE -eq 1 ]]; then
-        require_cmd distrobox
-    fi
 }
 
 # Step 2: Clone or update repository
@@ -131,7 +109,7 @@ do_clone() {
     fi
 }
 
-# Step 3: Choose theme and (on Silverblue) create distrobox container
+# Step 3: Choose theme
 do_theme() {
     section "3/4 · Choose your terminal theme"
     printf "\n  ${C_BOLD}Available themes:${C_RESET}\n\n"
@@ -148,68 +126,11 @@ do_theme() {
             *) err "invalid choice: '$choice'" ;;
         esac
     done
-
-    if [[ $IS_SILVERBLUE -eq 1 ]]; then
-        # Silverblue: create distrobox container
-        default_container="dev-$THEME"
-        container_name=""
-        printf "\n  ${C_BOLD}Distrobox container name${C_RESET} ${C_DIM}[default: $default_container]:${C_RESET} "
-        read -r container_name || true
-        [[ -z "$container_name" ]] && container_name="$default_container"
-
-        # Check if container already exists
-        if distrobox list --name-only 2>/dev/null | grep -qx "$container_name"; then
-            warn "container '$container_name' already exists"
-            local overwrite=""
-            printf "  ${C_CYAN}Overwrite? [y/N]:${C_RESET} "
-            read -r overwrite || true
-            if [[ "$overwrite" =~ ^[Yy]$ ]]; then
-                if [[ $PREVIEW -eq 1 ]]; then
-                    info "[preview] would remove existing container '$container_name'"
-                else
-                    info "removing existing container '$container_name'..."
-                    distrobox rm -f "$container_name" & spinner $! "removing container"
-                    wait
-                    ok "container removed"
-                fi
-            else
-                err "aborted"; exit 1
-            fi
-        fi
-
-        local container_home="$HOME/.local/share/distrobox-homes/$container_name"
-        if [[ $PREVIEW -eq 1 ]]; then
-            info "[preview] would create distrobox container '$container_name'"
-            info "[preview]   image: fedora:$FEDORA_VERSION"
-            info "[preview]   home: $container_home"
-            info "[preview] would write theme '$THEME' to host $ENV_FILE"
-            info "[preview] would write theme '$THEME' to container ~/.env"
-        else
-            info "creating distrobox container '$container_name'..."
-            mkdir -p "$container_home"
-            distrobox create --name "$container_name" \
-                --image "fedora:$FEDORA_VERSION" \
-                --home "$container_home" & spinner $! "creating container"
-            wait
-            ok "container '$container_name' created"
-
-            # Write theme to container
-            info "setting theme '$THEME' in container..."
-            distrobox enter "$container_name" -- bash -c "printf '%s\n' '$THEME' > ~/.env"
-            ok "theme set in container"
-
-            # Write theme to host
-            printf '%s\n' "$THEME" > "$ENV_FILE"
-            ok "theme '$THEME' saved to host $ENV_FILE"
-        fi
+    if [[ $PREVIEW -eq 1 ]]; then
+        info "[preview] would write WORKSPACE_THEME=$THEME to $ENV_FILE"
     else
-        # Regular Linux/WSL: just write theme to ~/.env
-        if [[ $PREVIEW -eq 1 ]]; then
-            info "[preview] would write WORKSPACE_THEME=$THEME to $ENV_FILE"
-        else
-            printf '%s\n' "$THEME" > "$ENV_FILE"
-            ok "theme '$THEME' saved to $ENV_FILE"
-        fi
+        printf '%s\n' "$THEME" > "$ENV_FILE"
+        ok "theme '$THEME' saved to $ENV_FILE"
     fi
 }
 
@@ -237,23 +158,22 @@ do_finish() {
     printf "\n${C_BOLD}${C_GREEN}╔"; printf '═%.0s' $(seq 1 "$W"); printf "╗${C_RESET}\n"
     boxline " ${C_BOLD}Bootstrap complete!${C_RESET}"
     boxline " ${C_DIM}Theme: ${C_BOLD}$theme_name${C_RESET}"
-    if [[ $IS_SILVERBLUE -eq 1 ]]; then
-        boxline " ${C_DIM}Container: ${C_BOLD}$container_name${C_RESET}"
-        boxline " ${C_DIM}Enter with: distrobox enter $container_name${C_RESET}"
-    else
-        boxline " ${C_DIM}Reload your shell or start a new terminal to apply.${C_RESET}"
+    boxline " ${C_DIM}Reload your shell or start a new terminal to apply.${C_RESET}"
+    
+    # Silverblue hint
+    if [[ -f /etc/os-release ]]; then
+        source /etc/os-release
+        if [[ "${VARIANT_ID:-}" == "silverblue" ]] && command -v rpm-ostree >/dev/null 2>&1; then
+            boxline " ${C_DIM}Fedora Silverblue detected.${C_RESET}"
+            boxline " ${C_DIM}Run ${C_BOLD}create-container.sh${C_DIM} to create a dev container.${C_RESET}"
+        fi
     fi
+    
     printf "${C_BOLD}${C_GREEN}╚"; printf '═%.0s' $(seq 1 "$W"); printf "╝${C_RESET}\n\n"
 }
 
 main() {
-    detect_environment
     banner
-    if [[ $IS_SILVERBLUE -eq 1 ]]; then
-        info "${C_BOLD}Fedora Silverblue${C_RESET} detected (version $FEDORA_VERSION)"
-        info "Will create a distrobox container for development."
-        printf "\n"
-    fi
     do_deps
     do_clone
     do_theme
