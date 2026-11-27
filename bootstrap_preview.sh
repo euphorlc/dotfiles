@@ -137,7 +137,7 @@ do_finish() {
         source /etc/os-release
         if [[ "${VARIANT_ID:-}" == "silverblue" ]] && command -v rpm-ostree >/dev/null 2>&1; then
             boxline " ${C_DIM}Fedora Silverblue detected.${C_RESET}"
-            boxline " ${C_DIM}Run ${C_BOLD}create-container.sh${C_DIM} to create a dev container.${C_RESET}"
+            boxline " ${C_DIM}Run ${C_BOLD}scripts/create-container.sh${C_DIM} to create a dev container.${C_RESET}"
         fi
     fi
     

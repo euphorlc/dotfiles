@@ -8,26 +8,26 @@ This repository is a dotfiles collection managed with [GNU Stow](https://www.gnu
 
 ```
 dotfiles/
-├── home/                    # All config files stowed to $HOME
-│   ├── .config/
-│   │   ├── fish/
-│   │   │   ├── config.fish       # Fish shell config (theme routing, aliases)
-│   │   │   ├── theme_mars.fish   # Mars Fish theme colors
-│   │   │   └── theme_vulcan.fish # Vulcan Fish theme colors
-│   │   ├── starship.toml         # Base Starship config
-│   │   ├── starship_mars.toml    # Mars Starship theme
-│   │   └── starship_vulcan.toml  # Vulcan Starship theme
-│   ├── .tmux.conf                # tmux config (prefix, bindings, TPM)
-│   ├── .tmux_theme_mars.conf     # Mars tmux theme
-│   └── .tmux_theme_vulcan.conf   # Vulcan tmux theme
-├── bootstrap.sh                  # Clone repo, prompt theme, stow dotfiles
-├── bootstrap_preview.sh          # Dry-run preview for bootstrap.sh
-├── create-container.sh           # Create distrobox container (Silverblue)
-├── create-container_preview.sh   # Dry-run preview for create-container.sh
-├── .stow-local-ignore            # Stow ignore patterns
-├── .gitignore                    # Ignores fish_variables
-├── AGENTS.md                     # This file
-└── TODO.md                       # Task tracking
+├── .config/                       # Config files stowed to $HOME/.config
+│   ├── fish/
+│   │   ├── config.fish       # Fish shell config (theme routing, aliases)
+│   │   ├── theme_mars.fish   # Mars Fish theme colors
+│   │   └── theme_vulcan.fish # Vulcan Fish theme colors
+│   ├── starship.toml         # Base Starship config
+│   ├── starship_mars.toml    # Mars Starship theme
+│   └── starship_vulcan.toml  # Vulcan Starship theme
+├── .tmux.conf                # tmux config (prefix, bindings, TPM)
+├── .tmux_theme_mars.conf     # Mars tmux theme
+├── .tmux_theme_vulcan.conf   # Vulcan tmux theme
+├── bootstrap.sh              # Clone repo, prompt theme, stow dotfiles
+├── bootstrap_preview.sh      # Dry-run preview for bootstrap.sh
+├── scripts/
+│   ├── create-container.sh           # Create distrobox container (Silverblue)
+│   └── create-container_preview.sh   # Dry-run preview for create-container.sh
+├── .stow-local-ignore        # Stow ignore patterns
+├── .gitignore                # Ignores fish_variables
+├── AGENTS.md                 # This file
+└── TODO.md                   # Task tracking
 ```
 
 ## Theme System
@@ -77,7 +77,7 @@ On Fedora Silverblue (immutable host), setup uses two scripts:
 1. Detects Silverblue via `/etc/os-release` (`VARIANT_ID=silverblue`) and `rpm-ostree` presence
 2. Prompts for host theme (mars/vulcan), writes to `~/.env`
 3. Stows dotfiles to host `$HOME`
-4. Prints hint to run `create-container.sh`
+4. Prints hint to run `scripts/create-container.sh`
 
 **create-container.sh** (creates development container):
 1. Verifies Silverblue environment
@@ -93,9 +93,9 @@ Host and container can have different themes. On regular Linux/WSL, only `bootst
 
 When making changes with AI assistance:
 
-- **Config files** live under `home/`. Edit them there; they are symlinked to `$HOME` via stow.
+- **Config files** live at repo root (`.config/`, `.tmux.conf`, etc.). Edit them there; they are symlinked to `$HOME` via stow.
 - **Adding a new theme** requires: new `starship_<name>.toml`, new `theme_<name>.fish`, new `.tmux_theme_<name>.conf`, and updates to `config.fish` and `.tmux.conf` routing.
 - **Preserve theme parity**: changes to base `starship.toml` should be reflected across theme variants where applicable.
-- **Stow compatibility**: files must remain in their stow-compatible positions within `home/`. Do not add files directly to `$HOME` paths.
+- **Stow compatibility**: files must remain in their stow-compatible positions at repo root. Do not add files directly to `$HOME` paths.
 - **No secrets**: never commit credentials, tokens, or personal data.
 - **Test changes** by running `bootstrap.sh --preview` or manually running `stow -t $HOME .` from the repo root.

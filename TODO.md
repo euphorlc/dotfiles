@@ -23,3 +23,7 @@
 - [x] Update bootstrap_preview.sh (simplified)
 - [x] Update AGENTS.md with two-script workflow
 - [x] Add README.md with installation instructions
+- [x] Restructure to flat root with stow ignore patterns
+- [x] Move config files to repo root
+- [x] Move container scripts to scripts/
+- [x] Update .stow-local-ignore for flat structure

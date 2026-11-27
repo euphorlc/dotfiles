@@ -27,3 +27,8 @@ _darcs
 venv
 
 ^/bootstrap.sh
+^/bootstrap_preview.sh
+^/scripts/
+^/AGENTS\.md
+^/TODO\.md
+^/\.kilo/

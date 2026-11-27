@@ -32,7 +32,7 @@ cd ~/.dotfiles
 
 2. Create a development container:
    ```bash
-   ~/.dotfiles/create-container.sh
+   ~/.dotfiles/scripts/create-container.sh
    ```
 
 3. Enter the container:
@@ -46,7 +46,7 @@ Test without making changes:
 
 ```bash
 ./bootstrap.sh --preview
-./create-container.sh --preview
+./scripts/create-container.sh --preview
 ```
 
 ## Requirements
@@ -62,13 +62,15 @@ Test without making changes:
 
 ```
 dotfiles/
-├── home/                    # Configs stowed to $HOME
-│   ├── .config/
-│   │   ├── fish/
-│   │   └── starship*.toml
-│   ├── .tmux.conf
-│   └── .tmux_theme_*.conf
+├── .config/                       # Configs stowed to $HOME/.config
+│   ├── fish/
+│   └── starship*.toml
+├── .tmux.conf
+├── .tmux_theme_*.conf
 ├── bootstrap.sh             # Install dotfiles (all platforms)
-├── create-container.sh      # Create distrobox container (Silverblue)
-└── ...
+├── bootstrap_preview.sh     # Preview mode
+├── scripts/
+│   ├── create-container.sh      # Create distrobox container (Silverblue)
+│   └── create-container_preview.sh
+├── ...
 ```
