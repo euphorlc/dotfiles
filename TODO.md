@@ -33,7 +33,7 @@
 - [ ] Extract shared UI helpers into `scripts/lib/ui.sh`; drop `*_preview.sh` scripts in favor of the `--preview` flag
 - [ ] Store theme in `~/.config/dotfiles/theme` instead of `~/.env` (generic name; overwritten unconditionally)
 - [ ] Handle stow conflicts in bootstrap (detect pre-existing files, offer backup)
-- [ ] fish: move `starship init` inside the interactive block; reconsider `LC_ALL`; fix `l` alias stacking on `ls -lha`
+- [ ] fish: move `starship init` inside the interactive block; fix `l` alias stacking on `ls -lha`
 - [ ] tmux: vim-tmux-navigator steals `C-l` (clear screen) without a vim config; tmux-sensible largely redundant on tmux 3.x
 - [ ] Add support for a third theme
 - [ ] Add Neovim configuration
@@ -45,6 +45,8 @@
 
 ## Done
 
+- [x] fish: stop forcing `LC_ALL`/`LANGUAGE`; set `LANG=en_US.UTF-8` only when that locale is installed (Ubuntu 26.04 WSL has only C.UTF-8 → setlocale warnings)
+- [x] fish: export `SHELL` as fish before starting tmux, so tmux panes run fish even when the login shell is bash
 - [x] tmux owns terminal colors: `scripts/build-tmux-colors.sh` generates `.tmux_colors_<name>.conf` (background/foreground, 16 ANSI colors, cursor) from `themes/ptyxis/<name>.palette`; tmux themes source it and style copy mode
 - [x] `bootstrap.sh`: stow with `--no-folding`, and repair directories folded by earlier runs (found on a fresh WSL install: `~/.config -> .dotfiles/.config`, so every app wrote its config into the repo)
 - [x] Starship restructure: `starship.toml` is now vulcan's layout with role-named colors + ANSI default palette; `starship_vulcan.toml` is generated from it + `themes/starship/vulcan.toml` by `scripts/build-starship-themes.sh` (verified to resolve identically to the original vulcan config). Also fixes vulcan's `format` having been parsed inside `[palettes.vulcan]`.
