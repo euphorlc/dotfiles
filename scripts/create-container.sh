@@ -111,23 +111,23 @@ do_configure() {
 
     # Container name
     local default_container="dev-$host_theme"
-    local container_name=""
+    CONTAINER_NAME=""
     printf "\n  ${C_BOLD}Container name${C_RESET} ${C_DIM}[default: $default_container]:${C_RESET} "
-    read -r container_name || true
-    [[ -z "$container_name" ]] && container_name="$default_container"
+    read -r CONTAINER_NAME || true
+    [[ -z "$CONTAINER_NAME" ]] && CONTAINER_NAME="$default_container"
 
     # Check if container already exists
-    if distrobox list --name-only 2>/dev/null | grep -qx "$container_name"; then
-        warn "container '$container_name' already exists"
+    if distrobox list --name-only 2>/dev/null | grep -qx "$CONTAINER_NAME"; then
+        warn "container '$CONTAINER_NAME' already exists"
         local overwrite=""
         printf "  ${C_CYAN}Overwrite? [y/N]:${C_RESET} "
         read -r overwrite || true
         if [[ "$overwrite" =~ ^[Yy]$ ]]; then
             if [[ $PREVIEW -eq 1 ]]; then
-                info "[preview] would remove existing container '$container_name'"
+                info "[preview] would remove existing container '$CONTAINER_NAME'"
             else
-                info "removing existing container '$container_name'..."
-                distrobox rm -f "$container_name" & spinner $! "removing container"
+                info "removing existing container '$CONTAINER_NAME'..."
+                distrobox rm -f "$CONTAINER_NAME" & spinner $! "removing container"
                 wait
                 ok "container removed"
             fi
@@ -152,10 +152,10 @@ do_configure() {
         esac
     done
 
-    CONTAINER_HOME="$HOME/.local/share/distrobox-homes/$container_name"
+    CONTAINER_HOME="$HOME/.local/share/distrobox-homes/$CONTAINER_NAME"
 
     if [[ $PREVIEW -eq 1 ]]; then
-        info "[preview] would create distrobox container '$container_name'"
+        info "[preview] would create distrobox container '$CONTAINER_NAME'"
         info "[preview]   image: fedora:$FEDORA_VERSION"
         info "[preview]   home: $CONTAINER_HOME"
         info "[preview]   theme: $CONTAINER_THEME"
@@ -166,21 +166,21 @@ do_configure() {
 do_create() {
     section "3/3 · Creating container"
     if [[ $PREVIEW -eq 1 ]]; then
-        info "[preview] would run: distrobox create --name $container_name --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME"
+        info "[preview] would run: distrobox create --name $CONTAINER_NAME --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME"
         info "[preview] would set theme '$CONTAINER_THEME' in container ~/.env"
-        ok "container '$container_name' would be created (preview)"
+        ok "container '$CONTAINER_NAME' would be created (preview)"
     else
-        info "creating distrobox container '$container_name'..."
+        info "creating distrobox container '$CONTAINER_NAME'..."
         mkdir -p "$CONTAINER_HOME"
-        distrobox create --name "$container_name" \
+        distrobox create --name "$CONTAINER_NAME" \
             --image "fedora:$FEDORA_VERSION" \
             --home "$CONTAINER_HOME" & spinner $! "creating container"
         wait
-        ok "container '$container_name' created"
+        ok "container '$CONTAINER_NAME' created"
 
         # Write theme to container
         info "setting theme '$CONTAINER_THEME' in container..."
-        distrobox enter "$container_name" -- bash -c "printf '%s\n' '$CONTAINER_THEME' > ~/.env"
+        distrobox enter "$CONTAINER_NAME" -- bash -c "printf '%s\n' '$CONTAINER_THEME' > ~/.env"
         ok "theme '$CONTAINER_THEME' set in container"
     fi
 }
@@ -189,9 +189,9 @@ do_create() {
 do_finish() {
     printf "\n${C_BOLD}${C_GREEN}╔"; printf '═%.0s' $(seq 1 "$W"); printf "╗${C_RESET}\n"
     boxline " ${C_BOLD}Container created!${C_RESET}"
-    boxline " ${C_DIM}Name: ${C_BOLD}$container_name${C_RESET}"
+    boxline " ${C_DIM}Name: ${C_BOLD}$CONTAINER_NAME${C_RESET}"
     boxline " ${C_DIM}Theme: ${C_BOLD}$CONTAINER_THEME${C_RESET}"
-    boxline " ${C_DIM}Enter with: distrobox enter $container_name${C_RESET}"
+    boxline " ${C_DIM}Enter with: distrobox enter $CONTAINER_NAME${C_RESET}"
     if [[ $PREVIEW -eq 1 ]]; then
         boxline " ${C_DIM}(preview) nothing was changed on disk${C_RESET}"
     fi

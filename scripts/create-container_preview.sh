@@ -102,13 +102,13 @@ do_configure() {
 
     # Container name
     local default_container="dev-$host_theme"
-    local container_name=""
+    CONTAINER_NAME=""
     printf "\n  ${C_BOLD}Container name${C_RESET} ${C_DIM}[default: $default_container]:${C_RESET} "
-    read -r container_name || true
-    [[ -z "$container_name" ]] && container_name="$default_container"
+    read -r CONTAINER_NAME || true
+    [[ -z "$CONTAINER_NAME" ]] && CONTAINER_NAME="$default_container"
 
     # Check if container already exists (simulated)
-    info "[preview] checking for existing container '$container_name'..."
+    info "[preview] checking for existing container '$CONTAINER_NAME'..."
 
     # Container theme (independent of host)
     printf "\n  ${C_BOLD}Container theme:${C_RESET}\n\n"
@@ -126,9 +126,9 @@ do_configure() {
         esac
     done
 
-    CONTAINER_HOME="$HOME/.local/share/distrobox-homes/$container_name"
+    CONTAINER_HOME="$HOME/.local/share/distrobox-homes/$CONTAINER_NAME"
 
-    info "[preview] would create distrobox container '$container_name'"
+    info "[preview] would create distrobox container '$CONTAINER_NAME'"
     info "[preview]   image: fedora:$FEDORA_VERSION"
     info "[preview]   home: $CONTAINER_HOME"
     info "[preview]   theme: $CONTAINER_THEME"
@@ -137,18 +137,18 @@ do_configure() {
 # Simulated step 3: Create container
 do_create() {
     section "3/3 · Creating container"
-    info "[preview] would run: distrobox create --name $container_name --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME"
+    info "[preview] would run: distrobox create --name $CONTAINER_NAME --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME"
     info "[preview] would set theme '$CONTAINER_THEME' in container ~/.env"
-    ok "container '$container_name' would be created (preview)"
+    ok "container '$CONTAINER_NAME' would be created (preview)"
 }
 
 # Print completion message
 do_finish() {
     printf "\n${C_BOLD}${C_GREEN}╔"; printf '═%.0s' $(seq 1 "$W"); printf "╗${C_RESET}\n"
     boxline " ${C_BOLD}Container created!${C_RESET}"
-    boxline " ${C_DIM}Name: ${C_BOLD}$container_name${C_RESET}"
+    boxline " ${C_DIM}Name: ${C_BOLD}$CONTAINER_NAME${C_RESET}"
     boxline " ${C_DIM}Theme: ${C_BOLD}$CONTAINER_THEME${C_RESET}"
-    boxline " ${C_DIM}Enter with: distrobox enter $container_name${C_RESET}"
+    boxline " ${C_DIM}Enter with: distrobox enter $CONTAINER_NAME${C_RESET}"
     boxline " ${C_DIM}(preview) nothing was changed on disk${C_RESET}"
     printf "${C_BOLD}${C_GREEN}╚"; printf '═%.0s' $(seq 1 "$W"); printf "╝${C_RESET}\n\n"
 }
