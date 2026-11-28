@@ -75,6 +75,24 @@ spinner() {
     printf "\r%*s\r" "$((W + 4))" ""
 }
 
+# Run a command in the background with a spinner; fail if the command fails.
+# Usage: run_with_spinner "message" cmd [args...]
+run_with_spinner() {
+    local msg=$1; shift
+    local pid rc=0
+    "$@" & pid=$!
+    spinner "$pid" "$msg"
+    wait "$pid" || rc=$?
+    if [[ $rc -ne 0 ]]; then
+        err "$msg failed (exit $rc)"
+        return "$rc"
+    fi
+}
+
+# Helpers run in a background subshell, so the cd does not leak
+git_pull_dotfiles() { cd "$DOTFILES_DIR" && git pull --ff-only; }
+stow_dotfiles()     { cd "$DOTFILES_DIR" && stow -t "$HOME" .; }
+
 # Check if command exists
 require_cmd() {
     if ! command -v "$1" >/dev/null 2>&1; then
@@ -99,12 +117,10 @@ do_clone() {
         info "[preview] would git clone --depth 1 into $DOTFILES_DIR"
     elif [[ -d "$DOTFILES_DIR/.git" ]]; then
         warn "$DOTFILES_DIR already exists; pulling latest instead"
-        (cd "$DOTFILES_DIR" && git pull --ff-only) & spinner $! "updating dotfiles"
-        wait
+        run_with_spinner "updating dotfiles" git_pull_dotfiles
         ok "repository up to date"
     else
-        git clone --depth 1 "$REPO_URL" "$DOTFILES_DIR" & spinner $! "cloning dotfiles"
-        wait
+        run_with_spinner "cloning dotfiles" git clone --depth 1 "$REPO_URL" "$DOTFILES_DIR"
         ok "repository cloned"
     fi
 }
@@ -141,8 +157,7 @@ do_stow() {
     if [[ $PREVIEW -eq 1 ]]; then
         info "[preview] would run: stow -t $HOME .  (from $DOTFILES_DIR)"
     else
-        (cd "$DOTFILES_DIR" && stow -t "$HOME" .) & spinner $! "stowing dotfiles"
-        wait
+        run_with_spinner "stowing dotfiles" stow_dotfiles
         ok "dotfiles stowed"
     fi
 }

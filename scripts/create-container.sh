@@ -70,6 +70,20 @@ spinner() {
     printf "\r%*s\r" "$((W + 4))" ""
 }
 
+# Run a command in the background with a spinner; fail if the command fails.
+# Usage: run_with_spinner "message" cmd [args...]
+run_with_spinner() {
+    local msg=$1; shift
+    local pid rc=0
+    "$@" & pid=$!
+    spinner "$pid" "$msg"
+    wait "$pid" || rc=$?
+    if [[ $rc -ne 0 ]]; then
+        err "$msg failed (exit $rc)"
+        return "$rc"
+    fi
+}
+
 # Check if command exists
 require_cmd() {
     if ! command -v "$1" >/dev/null 2>&1; then
@@ -127,8 +141,7 @@ do_configure() {
                 info "[preview] would remove existing container '$CONTAINER_NAME'"
             else
                 info "removing existing container '$CONTAINER_NAME'..."
-                distrobox rm -f "$CONTAINER_NAME" & spinner $! "removing container"
-                wait
+                run_with_spinner "removing container" distrobox rm -f "$CONTAINER_NAME"
                 ok "container removed"
             fi
         else
@@ -172,10 +185,9 @@ do_create() {
     else
         info "creating distrobox container '$CONTAINER_NAME'..."
         mkdir -p "$CONTAINER_HOME"
-        distrobox create --name "$CONTAINER_NAME" \
+        run_with_spinner "creating container" distrobox create --name "$CONTAINER_NAME" \
             --image "fedora:$FEDORA_VERSION" \
-            --home "$CONTAINER_HOME" & spinner $! "creating container"
-        wait
+            --home "$CONTAINER_HOME"
         ok "container '$CONTAINER_NAME' created"
 
         # Write theme to container
