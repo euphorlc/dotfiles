@@ -84,15 +84,19 @@ verify_silverblue() {
 
 # Simulated step 1: Check dependencies
 do_deps() {
-    section "1/3 · Checking dependencies"
+    section "1/4 · Checking dependencies"
     info "Checking for distrobox..."
     spinner 6 "resolving distrobox"
     ok "distrobox found (simulated)"
+    info "Checking for stow..."
+    spinner 6 "resolving stow"
+    ok "stow found (simulated)"
+    ok "dotfiles found at $HOME/.dotfiles (simulated)"
 }
 
 # Simulated step 2: Configure container
 do_configure() {
-    section "2/3 · Configure container"
+    section "2/4 · Configure container"
 
     # Read host theme for default container name
     local host_theme="mars"
@@ -136,10 +140,19 @@ do_configure() {
 
 # Simulated step 3: Create container
 do_create() {
-    section "3/3 · Creating container"
-    info "[preview] would run: distrobox create --name $CONTAINER_NAME --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME"
+    section "3/4 · Creating container"
+    info "[preview] would run: distrobox create --name $CONTAINER_NAME --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME --volume $HOME/.dotfiles:$HOME/.dotfiles"
     info "[preview] would write theme '$CONTAINER_THEME' to $CONTAINER_HOME/.env"
+    info "[preview] would run: stow --no-folding -t $CONTAINER_HOME .  (from $HOME/.dotfiles)"
     ok "container '$CONTAINER_NAME' would be created (preview)"
+}
+
+# Simulated step 4: Provision container
+do_provision() {
+    section "4/4 · Provisioning container"
+    info "[preview] would run inside container: dnf install git fish tmux (+ starship), set fish as login shell"
+    spinner 10 "provisioning container (simulated)"
+    ok "container would be provisioned (preview)"
 }
 
 # Print completion message
@@ -149,6 +162,7 @@ do_finish() {
     boxline " ${C_DIM}Name: ${C_BOLD}$CONTAINER_NAME${C_RESET}"
     boxline " ${C_DIM}Theme: ${C_BOLD}$CONTAINER_THEME${C_RESET}"
     boxline " ${C_DIM}Enter with: distrobox enter $CONTAINER_NAME${C_RESET}"
+    boxline " ${C_DIM}(or: distrobox enter $CONTAINER_NAME -- fish)${C_RESET}"
     boxline " ${C_DIM}(preview) nothing was changed on disk${C_RESET}"
     printf "${C_BOLD}${C_GREEN}╚"; printf '═%.0s' $(seq 1 "$W"); printf "╝${C_RESET}\n\n"
 }
@@ -160,6 +174,7 @@ main() {
     do_deps
     do_configure
     do_create
+    do_provision
     do_finish
 }
 

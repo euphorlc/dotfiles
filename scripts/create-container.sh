@@ -1,13 +1,23 @@
 #!/usr/bin/env bash
 # .dotfiles/scripts/create-container.sh
 # Create a distrobox container for development on Fedora Silverblue.
-# Prompts for container name and theme, creates container, sets theme inside container.
+# Prompts for container name and theme, creates the container with its own home,
+# stows the dotfiles into that home, and installs git/fish/tmux/starship inside it.
 
 set -euo pipefail
 
 # Configuration
 PREVIEW=0
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 readonly W=56
+
+# Runs inside the container (distrobox gives the user passwordless sudo)
+readonly PROVISION_SCRIPT='set -e
+sudo dnf install -y git fish tmux
+if ! command -v starship >/dev/null 2>&1; then
+    sudo dnf install -y starship || curl -fsSL https://starship.rs/install.sh | sh -s -- -y
+fi
+sudo usermod --shell "$(command -v fish)" "$USER" || true'
 
 [[ "${1:-}" == "--preview" || "${1:-}" == "--dry-run" ]] && PREVIEW=1
 
@@ -107,15 +117,29 @@ verify_silverblue() {
     ok "Fedora Silverblue $FEDORA_VERSION detected"
 }
 
+# Helpers run in a background subshell, so the cd does not leak.
+# --no-folding links files individually, so the container's ~/.config stays a
+# real directory instead of becoming a symlink into the repo.
+stow_into_container() { cd "$DOTFILES_DIR" && stow --no-folding -t "$CONTAINER_HOME" .; }
+provision_container() {
+    distrobox enter "$CONTAINER_NAME" -- bash -c "$PROVISION_SCRIPT" >"$PROVISION_LOG" 2>&1
+}
+
 # Step 1: Check dependencies
 do_deps() {
-    section "1/3 · Checking dependencies"
+    section "1/4 · Checking dependencies"
     require_cmd distrobox
+    require_cmd stow
+    if [[ ! -d "$DOTFILES_DIR" ]]; then
+        err "dotfiles not found at $DOTFILES_DIR (run bootstrap.sh first, or set DOTFILES_DIR)"
+        return 1
+    fi
+    ok "dotfiles found at $DOTFILES_DIR"
 }
 
 # Step 2: Choose container name and theme
 do_configure() {
-    section "2/3 · Configure container"
+    section "2/4 · Configure container"
 
     # Read host theme for default container name
     local host_theme="mars"
@@ -166,6 +190,7 @@ do_configure() {
     done
 
     CONTAINER_HOME="$HOME/.local/share/distrobox-homes/$CONTAINER_NAME"
+    PROVISION_LOG="$CONTAINER_HOME/.dotfiles-provision.log"
 
     if [[ $PREVIEW -eq 1 ]]; then
         info "[preview] would create distrobox container '$CONTAINER_NAME'"
@@ -175,25 +200,47 @@ do_configure() {
     fi
 }
 
-# Step 3: Create container
+# Step 3: Create container, write theme, stow dotfiles into its home
 do_create() {
-    section "3/3 · Creating container"
+    section "3/4 · Creating container"
     if [[ $PREVIEW -eq 1 ]]; then
-        info "[preview] would run: distrobox create --name $CONTAINER_NAME --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME"
+        info "[preview] would run: distrobox create --name $CONTAINER_NAME --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME --volume $DOTFILES_DIR:$DOTFILES_DIR"
         info "[preview] would write theme '$CONTAINER_THEME' to $CONTAINER_HOME/.env"
+        info "[preview] would run: stow --no-folding -t $CONTAINER_HOME .  (from $DOTFILES_DIR)"
         ok "container '$CONTAINER_NAME' would be created (preview)"
     else
         info "creating distrobox container '$CONTAINER_NAME'..."
         mkdir -p "$CONTAINER_HOME"
+        # Mount the dotfiles at the same path so stow's relative symlinks resolve inside
         run_with_spinner "creating container" distrobox create --name "$CONTAINER_NAME" \
             --image "fedora:$FEDORA_VERSION" \
-            --home "$CONTAINER_HOME"
+            --home "$CONTAINER_HOME" \
+            --volume "$DOTFILES_DIR:$DOTFILES_DIR"
         ok "container '$CONTAINER_NAME' created"
 
-        # Write theme to container
-        info "setting theme '$CONTAINER_THEME' in container..."
+        # Write theme to container home (a plain host directory)
         printf '%s\n' "$CONTAINER_THEME" > "$CONTAINER_HOME/.env"
-        ok "theme '$CONTAINER_THEME' set in container"
+        ok "theme '$CONTAINER_THEME' written to $CONTAINER_HOME/.env"
+
+        run_with_spinner "stowing dotfiles into container home" stow_into_container
+        ok "dotfiles stowed into $CONTAINER_HOME"
+    fi
+}
+
+# Step 4: Install shell tooling inside the container
+do_provision() {
+    section "4/4 · Provisioning container"
+    if [[ $PREVIEW -eq 1 ]]; then
+        info "[preview] would run inside container: dnf install git fish tmux (+ starship), set fish as login shell"
+        ok "container would be provisioned (preview)"
+    else
+        info "installing git, fish, tmux, starship (first enter initializes the container; this can take a few minutes)"
+        info "log: ${C_DIM}$PROVISION_LOG${C_RESET}"
+        if ! run_with_spinner "provisioning container" provision_container; then
+            err "see $PROVISION_LOG for details"
+            return 1
+        fi
+        ok "container provisioned"
     fi
 }
 
@@ -204,6 +251,7 @@ do_finish() {
     boxline " ${C_DIM}Name: ${C_BOLD}$CONTAINER_NAME${C_RESET}"
     boxline " ${C_DIM}Theme: ${C_BOLD}$CONTAINER_THEME${C_RESET}"
     boxline " ${C_DIM}Enter with: distrobox enter $CONTAINER_NAME${C_RESET}"
+    boxline " ${C_DIM}(or: distrobox enter $CONTAINER_NAME -- fish)${C_RESET}"
     if [[ $PREVIEW -eq 1 ]]; then
         boxline " ${C_DIM}(preview) nothing was changed on disk${C_RESET}"
     fi
@@ -219,6 +267,7 @@ main() {
     do_deps
     do_configure
     do_create
+    do_provision
     do_finish
 }
 
