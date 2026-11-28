@@ -30,5 +30,6 @@ venv
 ^/bootstrap_preview.sh
 ^/scripts/
 ^/AGENTS\.md
+^/CLAUDE\.md
 ^/TODO\.md
 ^/\.kilo/
