@@ -4,12 +4,21 @@
 
 ## Next
 
+- [ ] Add Git configuration (.gitconfig with aliases, signing, credential helper)
+- [ ] Add SSH configuration (.ssh/config.d/ templates)
+- [ ] Add health check script (scripts/doctor.sh)
+- [ ] Add uninstall script (scripts/uninstall.sh)
+- [ ] Create Kilo skill for AI-assisted theme creation (.kilo/skills/create-theme/)
+
 ## Later / Ideas
 
 - [ ] Add support for a third theme
 - [ ] Add Neovim configuration
-- [ ] Add Git configuration (.gitconfig)
-- [ ] Add SSH config templates
+- [ ] Add package installer script (scripts/install-packages.sh)
+- [ ] Add distrobox container profiles (dev, work, personal)
+- [ ] Add Containerfile for reproducible dev environments
+- [ ] Add cheatsheet documentation (docs/cheatsheet.md)
+- [ ] Add CI with shellcheck and stow tests
 
 ## Done
 
