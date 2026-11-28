@@ -8,14 +8,9 @@
 
 - [ ] Verify container provisioning on a real Silverblue host (tested only with stubbed `distrobox`/`stow`): `--volume` mount, starship install, fish login shell persisting across `distrobox enter`
 
-### Terminal colors (tmux owns the look)
-
-- [ ] Verify tmux colors on a real tmux (untested here): `tmux show -g pane-colours`, `ls` colors, background, copy-mode box
-
 ### Starship
 
-- [ ] `starship_mars.toml`: `format` sits below `[palettes.ares]`, so TOML parses it as a palette entry and the bracket layout is never applied (Starship falls back to its default format). Fix = move the `palette`/`[palettes.ares]` block below `format`. Mars is hands-off — only with explicit approval.
-- [ ] `starship_mars.toml`: drop redundant `disabled = true` entries (modules not in `format` are not rendered) — hands-off, same as above
+- [ ] `starship_mars.toml`: drop redundant `disabled = true` entries (modules not in `format` are not rendered). Mars is hands-off — only with explicit approval.
 - [ ] Run `scripts/build-starship-themes.sh --check` in CI (with shellcheck)
 
 ### Features
@@ -31,8 +26,6 @@
 - [ ] Extract shared UI helpers into `scripts/lib/ui.sh`; drop `*_preview.sh` scripts in favor of the `--preview` flag
 - [ ] Store theme in `~/.config/dotfiles/theme` instead of `~/.env` (generic name; overwritten unconditionally)
 - [ ] Handle stow conflicts in bootstrap (detect pre-existing files, offer backup)
-- [ ] fish: move `starship init` inside the interactive block; fix `l` alias stacking on `ls -lha`
-- [ ] tmux: vim-tmux-navigator steals `C-l` (clear screen) without a vim config; tmux-sensible largely redundant on tmux 3.x
 - [ ] Add support for a third theme
 - [ ] Add Neovim configuration
 - [ ] Add package installer script (scripts/install-packages.sh)
@@ -43,6 +36,10 @@
 
 ## Done
 
+- [x] Mars Starship layout applied: moved `[palettes.ares]` below `format` (approved by user); parses identically to the intended config
+- [x] fish: `starship init` only in interactive shells; `l` alias bypasses the `ls -lha` alias
+- [x] tmux: removed tmux-sensible and vim-tmux-navigator (freed `C-l`); kept their useful bits as `escape-time 10` and `focus-events on`
+- [x] tmux colors verified on Ubuntu 26.04 (tmux 3.6)
 - [x] Drop `build-tmux-colors.sh`: `.tmux_colors_<name>.conf` are hand-edited; Ptyxis palettes moved to `.local/share/org.gnome.Ptyxis/palettes/` (stowed where Ptyxis reads them) and kept in sync by hand
 - [x] fish: disable the welcome greeting (`set -g fish_greeting`)
 - [x] fish: stop forcing `LC_ALL`/`LANGUAGE`; set `LANG=en_US.UTF-8` only when that locale is installed (Ubuntu 26.04 WSL has only C.UTF-8 → setlocale warnings)
