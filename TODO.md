@@ -10,8 +10,8 @@
 
 ### Terminal colors (tmux owns the look)
 
-- [ ] Add 16-color mappings per theme (from the user's Ptyxis palettes) to the repo
-- [ ] tmux themes: `pane-colours[0..15]` from those mappings (tmux 3.3+), `window-style`/`window-active-style` for background + default foreground, `mode-style` for copy mode
+- [ ] Verify tmux colors on a real tmux (untested here): `tmux show -g pane-colours`, `ls` colors, background, copy-mode box
+- [ ] Merge `build-starship-themes.sh` and `build-tmux-colors.sh` behind one `scripts/build-themes.sh [--check]` entry point
 - [ ] Optionally disable the fish greeting (`set -g fish_greeting`)
 
 ### Starship
@@ -45,6 +45,7 @@
 
 ## Done
 
+- [x] tmux owns terminal colors: `scripts/build-tmux-colors.sh` generates `.tmux_colors_<name>.conf` (background/foreground, 16 ANSI colors, cursor) from `themes/ptyxis/<name>.palette`; tmux themes source it and style copy mode
 - [x] `bootstrap.sh`: stow with `--no-folding`, and repair directories folded by earlier runs (found on a fresh WSL install: `~/.config -> .dotfiles/.config`, so every app wrote its config into the repo)
 - [x] Starship restructure: `starship.toml` is now vulcan's layout with role-named colors + ANSI default palette; `starship_vulcan.toml` is generated from it + `themes/starship/vulcan.toml` by `scripts/build-starship-themes.sh` (verified to resolve identically to the original vulcan config). Also fixes vulcan's `format` having been parsed inside `[palettes.vulcan]`.
 - [x] `create-container.sh`: stow dotfiles into the container home and install git/fish/tmux/starship inside the container
