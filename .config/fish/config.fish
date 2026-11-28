@@ -8,23 +8,18 @@ if status is-interactive
     set -x LC_ALL "en_US.UTF-8"
     set -gx COLORTERM truecolor
 
-    # Detect workspace theme from TMUX_TMPDIR (distrobox sets this)
-    if set -q TMUX_TMPDIR
-        switch "$TMUX_TMPDIR"
-            case "/tmp/mars-tmux"
-                set -gx WORKSPACE_THEME "mars"
-            case "/tmp/vulcan-tmux"
-                set -gx WORKSPACE_THEME "vulcan"
-        end
+    # Read theme from ~/.env. Always re-read it rather than trusting an
+    # inherited WORKSPACE_THEME: distrobox passes the host environment into
+    # containers, and each container has its own ~/.env.
+    if test -f ~/.env
+        set -gx WORKSPACE_THEME (string trim < ~/.env)
     end
 
-    # Fallback: read theme from .env file
-    if not set -q WORKSPACE_THEME; and test -f ~/.env
-        set -gx WORKSPACE_THEME (cat ~/.env | string trim)
-    end
-
-    # Ensure TMUX_TMPDIR directory exists
-    if set -q TMUX_TMPDIR
+    # Separate tmux server per environment: inside a distrobox container
+    # (CONTAINER_ID is set by distrobox), use a per-container socket dir so
+    # the container never attaches to the host's or another container's server.
+    if set -q CONTAINER_ID
+        set -gx TMUX_TMPDIR "/tmp/distrobox-tmux-$CONTAINER_ID"
         mkdir -p "$TMUX_TMPDIR" 2>/dev/null
     end
 end
