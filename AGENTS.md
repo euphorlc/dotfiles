@@ -13,15 +13,19 @@ dotfiles/
 │   │   ├── config.fish       # Fish shell config (theme routing, aliases)
 │   │   ├── theme_mars.fish   # Mars Fish theme colors
 │   │   └── theme_vulcan.fish # Vulcan Fish theme colors
-│   ├── starship.toml         # Base Starship config
-│   ├── starship_mars.toml    # Mars Starship theme
-│   └── starship_vulcan.toml  # Vulcan Starship theme
+│   ├── starship.toml         # Base Starship layout (role-named colors + default palette)
+│   ├── starship_mars.toml    # Mars Starship theme (standalone, hand-written)
+│   └── starship_vulcan.toml  # Vulcan Starship theme (GENERATED - do not edit)
+├── themes/
+│   └── starship/
+│       └── vulcan.toml       # Vulcan palette (build input, not stowed)
 ├── .tmux.conf                # tmux config (prefix, bindings, TPM)
 ├── .tmux_theme_mars.conf     # Mars tmux theme
 ├── .tmux_theme_vulcan.conf   # Vulcan tmux theme
 ├── bootstrap.sh              # Clone repo, prompt theme, stow dotfiles
 ├── bootstrap_preview.sh      # Dry-run preview for bootstrap.sh
 ├── scripts/
+│   ├── build-starship-themes.sh      # Generate starship_<name>.toml from base + palette
 │   ├── create-container.sh           # Create distrobox container (Silverblue)
 │   └── create-container_preview.sh   # Dry-run preview for create-container.sh
 ├── .stow-local-ignore        # Stow ignore patterns
@@ -43,11 +47,19 @@ Theme routing happens in `config.fish` (sets `STARSHIP_CONFIG` and sources theme
 
 ### Starship config relationships
 
-- `starship.toml` — the **base**: shared module definitions (OS symbols, directory substitutions, language modules, git, etc.).
-- `starship_vulcan.toml` — **intended to inherit from the base** and only add its palette, powerline `format` and style overrides.
-- `starship_mars.toml` — **standalone by design**. It is a separate pentesting theme and must not inherit from or be kept in sync with the base.
+- `.config/starship.toml` — the **base layout**: vulcan's powerline design (format, segments, modules, symbols) with colors referenced only by **role names** (`user_bg`, `user_fg`, `root_bg`, `root_fg`, `dir_bg`, `dir_fg`, `git_bg`, `git_fg`, `lang_bg`, `lang_fg`, `env_bg`, `env_fg`, `time_bg`, `time_fg`, `prompt_ok`, `prompt_err`, `prompt_vim`, `prompt_vim_replace`, `prompt_vim_visual`). It ends with a `# @default-palette` marker and a `[palettes.default]` table of ANSI colors, which is both the role reference and the standalone fallback.
+- `themes/starship/<name>.toml` — a theme's **palette only**: a `[palettes.<name>]` table defining every role.
+- `.config/starship_<name>.toml` — **generated** by `scripts/build-starship-themes.sh` = base (minus its header and default palette, with `palette = '<name>'`) + the theme palette. **Never edit generated files**; edit the base (layout) or the palette (colors) and rebuild.
+- `.config/starship_mars.toml` — **standalone by design** (pentesting theme). Not generated, does not use the base, and **must not be modified** unless explicitly asked. The build script refuses a `themes/starship/mars.toml`.
 
-Starship has no include/inheritance mechanism: `STARSHIP_CONFIG` loads exactly one file. Today `starship_vulcan.toml` duplicates base content by hand; making the inheritance real is tracked in TODO.md. Until then, when editing a shared module in `starship.toml`, apply the same change to `starship_vulcan.toml` — **never to `starship_mars.toml`** unless explicitly asked.
+Starship has no include mechanism (`STARSHIP_CONFIG` loads exactly one file), which is why themes are generated and the output is committed (stow links the generated files).
+
+Workflow:
+- Changed `starship.toml` or a palette → run `scripts/build-starship-themes.sh` and commit the regenerated files with the change.
+- `scripts/build-starship-themes.sh --check` exits 1 if any generated file is stale (suitable for CI).
+- Adding a role → add it to `[palettes.default]` and to every `themes/starship/*.toml` (the build fails on missing roles).
+
+TOML gotcha: top-level keys (`format`, `palette`, …) must come **before** the first `[table]` header, or TOML assigns them to that table. Keep `format` above any `[palettes.*]` table.
 
 Note: Starship only renders modules referenced in `format` (unless `$all` is used), so `disabled = true` is unnecessary for modules a theme's `format` omits.
 
@@ -124,8 +136,8 @@ All scripts use `set -euo pipefail`. Keep in mind:
 When making changes with AI assistance:
 
 - **Config files** live at repo root (`.config/`, `.tmux.conf`, etc.). Edit them there; they are symlinked to `$HOME` via stow.
-- **Adding a new theme** requires: new `starship_<name>.toml`, new `theme_<name>.fish`, new `.tmux_theme_<name>.conf`, and updates to `config.fish` and `.tmux.conf` routing.
-- **Theme parity**: changes to shared modules in base `starship.toml` should be reflected in `starship_vulcan.toml`. Mars is independent — see *Starship config relationships*. Fish and tmux theme files should keep the same set of variables/options across themes.
+- **Adding a new theme** requires: new `themes/starship/<name>.toml` palette (then run `scripts/build-starship-themes.sh` to generate `starship_<name>.toml`), new `theme_<name>.fish`, new `.tmux_theme_<name>.conf`, and updates to `config.fish` routing, `.tmux.conf` routing, and the theme prompts in `bootstrap.sh` / `create-container.sh` (and their preview scripts).
+- **Theme parity**: Starship parity is automatic for generated themes — change the base and rebuild. Mars is independent — see *Starship config relationships*. Fish and tmux theme files should keep the same set of variables/options across themes.
 - **Stow compatibility**: files must remain in their stow-compatible positions at repo root. Do not add files directly to `$HOME` paths. Any new repo-only file (docs, scripts, tooling) **must** be added to `.stow-local-ignore`, or stow will symlink it into `$HOME`.
 - **No secrets**: never commit credentials, tokens, or personal data.
 - **Test changes** by running `bootstrap.sh --preview` or manually running `stow -t $HOME .` from the repo root.

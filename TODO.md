@@ -8,11 +8,11 @@
 
 - [ ] Verify container provisioning on a real Silverblue host (tested only with stubbed `distrobox`/`stow`): `--volume` mount, starship install, fish login shell persisting across `distrobox enter`
 
-### Starship restructure
+### Starship
 
-- [ ] Make `starship.toml` the real base of shared module definitions
-- [ ] Make `starship_vulcan.toml` inherit from the base (Starship has no includes — e.g. generate it from base + a vulcan overlay with a merge script, and check the generated file in so stow still works)
-- [ ] Keep `starship_mars.toml` standalone (pentesting theme); drop its redundant `disabled = true` entries
+- [ ] `starship_mars.toml`: `format` sits below `[palettes.ares]`, so TOML parses it as a palette entry and the bracket layout is never applied (Starship falls back to its default format). Fix = move the `palette`/`[palettes.ares]` block below `format`. Mars is hands-off — only with explicit approval.
+- [ ] `starship_mars.toml`: drop redundant `disabled = true` entries (modules not in `format` are not rendered) — hands-off, same as above
+- [ ] Run `scripts/build-starship-themes.sh --check` in CI (with shellcheck)
 
 ### Features
 
@@ -39,6 +39,7 @@
 
 ## Done
 
+- [x] Starship restructure: `starship.toml` is now vulcan's layout with role-named colors + ANSI default palette; `starship_vulcan.toml` is generated from it + `themes/starship/vulcan.toml` by `scripts/build-starship-themes.sh` (verified to resolve identically to the original vulcan config). Also fixes vulcan's `format` having been parsed inside `[palettes.vulcan]`.
 - [x] `create-container.sh`: stow dotfiles into the container home and install git/fish/tmux/starship inside the container
 - [x] `config.fish`: replace dead `TMUX_TMPDIR` theme detection; always read `~/.env` (container no longer inherits host theme); per-container tmux server via `CONTAINER_ID`
 - [x] `bootstrap.sh`: default `REPO_URL` pointed at a `YOUR_USERNAME` placeholder; now the real repo
