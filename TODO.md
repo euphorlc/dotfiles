@@ -12,7 +12,6 @@
 
 - [ ] Verify tmux colors on a real tmux (untested here): `tmux show -g pane-colours`, `ls` colors, background, copy-mode box
 - [ ] Merge `build-starship-themes.sh` and `build-tmux-colors.sh` behind one `scripts/build-themes.sh [--check]` entry point
-- [ ] Optionally disable the fish greeting (`set -g fish_greeting`)
 
 ### Starship
 
@@ -45,6 +44,7 @@
 
 ## Done
 
+- [x] fish: disable the welcome greeting (`set -g fish_greeting`)
 - [x] fish: stop forcing `LC_ALL`/`LANGUAGE`; set `LANG=en_US.UTF-8` only when that locale is installed (Ubuntu 26.04 WSL has only C.UTF-8 → setlocale warnings)
 - [x] fish: export `SHELL` as fish before starting tmux, so tmux panes run fish even when the login shell is bash
 - [x] tmux owns terminal colors: `scripts/build-tmux-colors.sh` generates `.tmux_colors_<name>.conf` (background/foreground, 16 ANSI colors, cursor) from `themes/ptyxis/<name>.palette`; tmux themes source it and style copy mode

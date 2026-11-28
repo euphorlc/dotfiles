@@ -2,6 +2,9 @@
 # Fish shell configuration
 # Only run in interactive shells
 if status is-interactive
+    # No "Welcome to fish" greeting
+    set -g fish_greeting
+
     # Locale: use en_US.UTF-8 only if it is installed. Minimal images (e.g.
     # Ubuntu 26.04 WSL) ship only C.UTF-8, and exporting a missing locale makes
     # every child process (bash, tmux panes, ...) print setlocale warnings.
