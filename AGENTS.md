@@ -23,10 +23,8 @@ dotfiles/
 │   └── starship/
 │       └── vulcan.toml       # Vulcan Starship palette
 ├── .tmux.conf                # tmux config (prefix, bindings, TPM)
-├── .tmux_theme_mars.conf     # Mars tmux theme (status bar, borders, copy mode)
+├── .tmux_theme_mars.conf     # Mars tmux theme (palette, pane colors, status bar, copy mode)
 ├── .tmux_theme_vulcan.conf   # Vulcan tmux theme
-├── .tmux_colors_mars.conf    # Mars pane colors (bg/fg, 16 colors, cursor)
-├── .tmux_colors_vulcan.conf  # Vulcan pane colors
 ├── bootstrap.sh              # Clone repo, prompt theme, stow dotfiles
 ├── bootstrap_preview.sh      # Dry-run preview for bootstrap.sh
 ├── scripts/
@@ -72,9 +70,14 @@ Note: Starship only renders modules referenced in `format` (unless `$all` is use
 
 Starship and fish use fixed hex colors, but the pane background, default text color and the 16 ANSI colors used by other programs (`ls`, `grep`, `git`, fish's greeting) normally come from the outer terminal. To make themes look the same in any terminal, tmux sets them:
 
-- `.tmux_colors_<name>.conf` — hand-written: `window-style`/`window-active-style` (bg + fg), `pane-colours[0..15]`, `cursor-colour`.
-- `.tmux_theme_<name>.conf` — hand-written: sources its colors file, then status bar, borders, messages and copy-mode styles.
-- `.local/share/org.gnome.Ptyxis/palettes/<name>.palette` — the same colors as a Ptyxis palette (`Foreground`, `Background`, `Cursor`, `Color0`..`Color15`), stowed to where Ptyxis (Fedora Silverblue's terminal) reads palettes. **Keep it in sync with `.tmux_colors_<name>.conf` by hand**: `ColorN` ↔ `pane-colours[N]`, `Foreground`/`Background` ↔ `window-style`, `Cursor` ↔ `cursor-colour`.
+- `.tmux_theme_<name>.conf` — one hand-written file per theme, in sections:
+  1. **Palette**: every color defined once as a tmux variable, `%hidden NAME="#RRGGBB"` (tmux 3.2+; hidden = not exported to the shell). `BG`, `FG`, `CURSOR`, `COLOR0`..`COLOR15` mirror the Ptyxis palette; tmux-only extras get descriptive names (e.g. vulcan's `DEEP_TEAL`).
+  2. **Shell area**: `window-style`/`window-active-style` (bg + fg), `pane-colours[0..15]`, `cursor-colour`.
+  3. **Copy mode** and **status bar** (status line, borders, messages).
+  Everything below the palette references colors only as `"$NAME"`, so changing one palette line recolors the shell area and the status bar together.
+- `.local/share/org.gnome.Ptyxis/palettes/<name>.palette` — the same colors as a Ptyxis palette, stowed to where Ptyxis (Fedora Silverblue's terminal) reads palettes. **Keep it in sync with the tmux theme's palette section by hand**: `Background`/`Foreground`/`Cursor` ↔ `BG`/`FG`/`CURSOR`, `ColorN` ↔ `COLORN`.
+
+tmux variable gotchas: `$NAME` expands only unquoted or inside **double** quotes (never single quotes); use only direct hex values in `%hidden` (referencing another variable there is undocumented); watch for invisible powerline glyphs (e.g. U+E0B0) in status formats when editing.
 
 Version notes: `pane-colours`/`cursor-colour` need tmux 3.3+ and `copy-mode-position-style`/`copy-mode-selection-style` need 3.6+; they are set with `set -gq` so older tmux skips them instead of erroring (`mode-style` covers copy mode before 3.6). Outside tmux (e.g. VS Code's terminal) the terminal's own colors still apply.
 
@@ -153,7 +156,7 @@ All scripts use `set -euo pipefail`. Keep in mind:
 When making changes with AI assistance:
 
 - **Config files** live at repo root (`.config/`, `.tmux.conf`, etc.). Edit them there; they are symlinked to `$HOME` via stow.
-- **Adding a new theme** requires: new `themes/starship/<name>.toml` palette (then run `scripts/build-starship-themes.sh` to generate `starship_<name>.toml`), new `theme_<name>.fish`, new `.tmux_colors_<name>.conf` plus a matching `.local/share/org.gnome.Ptyxis/palettes/<name>.palette`, new `.tmux_theme_<name>.conf` that sources `~/.tmux_colors_<name>.conf`, and updates to `config.fish` routing, `.tmux.conf` routing, and the theme prompts in `bootstrap.sh` / `create-container.sh` (and their preview scripts).
+- **Adding a new theme** requires: new `themes/starship/<name>.toml` palette (then run `scripts/build-starship-themes.sh` to generate `starship_<name>.toml`), new `theme_<name>.fish`, new `.tmux_theme_<name>.conf` (copy an existing one and change its palette section) plus a matching `.local/share/org.gnome.Ptyxis/palettes/<name>.palette`, and updates to `config.fish` routing, `.tmux.conf` routing, and the theme prompts in `bootstrap.sh` / `create-container.sh` (and their preview scripts).
 - **Theme parity**: Starship parity is automatic for generated themes — change the base and rebuild. Mars is independent — see *Starship config relationships*. Fish and tmux theme files should keep the same set of variables/options across themes.
 - **Stow compatibility**: files must remain in their stow-compatible positions at repo root. Do not add files directly to `$HOME` paths. Any new repo-only file (docs, scripts, tooling) **must** be added to `.stow-local-ignore`, or stow will symlink it into `$HOME`.
 - **No secrets**: never commit credentials, tokens, or personal data.

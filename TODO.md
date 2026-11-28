@@ -36,6 +36,7 @@
 
 ## Done
 
+- [x] Merge `.tmux_colors_<name>.conf` into `.tmux_theme_<name>.conf`: one file per theme with a `%hidden` palette section; shell area and status bar reference the same named colors (verified to resolve to the exact same settings as before)
 - [x] Mars Starship layout applied: moved `[palettes.ares]` below `format` (approved by user); parses identically to the intended config
 - [x] fish: `starship init` only in interactive shells; `l` alias bypasses the `ls -lha` alias
 - [x] tmux: removed tmux-sensible and vim-tmux-navigator (freed `C-l`); kept their useful bits as `escape-time 10` and `focus-events on`
