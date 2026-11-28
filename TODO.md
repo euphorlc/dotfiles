@@ -6,12 +6,8 @@
 
 ### Fixes (from repo review, 2026-11-28)
 
-- [ ] `bootstrap.sh`: `REPO_URL` defaults to `YOUR_USERNAME` placeholder, so the README curl one-liner clones a nonexistent repo
-- [ ] `.gitignore`: stale `home/.config/fish/fish_variables` path; should be `.config/fish/fish_variables`
 - [ ] Container provisioning: container uses a separate `--home`, so it gets no stowed dotfiles, and `fedora` image lacks fish/starship/tmux/stow
 - [ ] `config.fish`: `TMUX_TMPDIR` theme detection is dead code (nothing sets it); host and container may share one tmux server — use per-theme `TMUX_TMPDIR` or `tmux -L <theme>`
-- [ ] tmux: TPM is never installed by bootstrap, so `run '~/.tmux/plugins/tpm/tpm'` errors on first start
-- [ ] `create-container.sh`: write container theme directly to `$CONTAINER_HOME/.env` instead of a `distrobox enter` round-trip
 
 ### Starship restructure
 
@@ -44,6 +40,10 @@
 
 ## Done
 
+- [x] `bootstrap.sh`: default `REPO_URL` pointed at a `YOUR_USERNAME` placeholder; now the real repo
+- [x] `.gitignore`: fix stale `home/.config/fish/fish_variables` path
+- [x] tmux: auto-install TPM and plugins on first start
+- [x] `create-container.sh`: write container theme directly to `$CONTAINER_HOME/.env` (no `distrobox enter` round-trip)
 - [x] Fix `create-container.sh` crash: `container_name` was `local` to `do_configure` but read by later steps under `set -u` (now global `CONTAINER_NAME`; also in preview script)
 - [x] Fix spinner hiding failures: bare `wait` always returned 0; added `run_with_spinner` that waits on the PID and propagates the exit code
 - [x] Add CLAUDE.md (imports AGENTS.md) and stow-ignore it
