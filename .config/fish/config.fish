@@ -37,7 +37,7 @@ alias vdir='vdir --color=auto'
 alias grep='grep --color=auto'
 alias fgrep='fgrep --color=auto'
 alias egrep='egrep --color=auto'
-alias l='ls -CF'
+alias l='command ls -CF --color=auto'  # bypass the ls alias (-lha would override -C)
 alias em='emacs -nw'
 alias dd='dd status=progress'
 alias _s='sudo'
@@ -59,8 +59,10 @@ switch "$WORKSPACE_THEME"
         set -gx STARSHIP_CONFIG ~/.config/starship.toml
 end
 
-# Initialize Starship prompt
-starship init fish | source
+# Initialize Starship prompt (interactive shells only: scripts have no prompt)
+if status is-interactive; and command -v starship >/dev/null 2>&1
+    starship init fish | source
+end
 
 # Auto-attach to tmux (skip in VSCode or existing tmux)
 if status is-interactive
