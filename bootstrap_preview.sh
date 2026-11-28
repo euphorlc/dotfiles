@@ -115,7 +115,8 @@ do_theme() {
 do_stow() {
     section "4/4 · Stowing dotfiles"
     info "Target: ${C_DIM}$HOME${C_RESET}"
-    spinner 10 "stowing dotfiles (simulated)"
+    info "Checking for directories folded by an earlier stow (simulated)"
+    spinner 10 "stowing dotfiles with --no-folding (simulated)"
     ok "dotfiles stowed (simulated)"
 }
 

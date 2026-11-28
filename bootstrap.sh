@@ -89,9 +89,48 @@ run_with_spinner() {
     fi
 }
 
-# Helpers run in a background subshell, so the cd does not leak
+# Helpers run in a background subshell, so the cd does not leak.
+# --no-folding links files individually, so directories such as ~/.config stay
+# real directories instead of becoming a symlink into the repo.
 git_pull_dotfiles() { cd "$DOTFILES_DIR" && git pull --ff-only; }
-stow_dotfiles()     { cd "$DOTFILES_DIR" && stow -t "$HOME" .; }
+stow_dotfiles()     { cd "$DOTFILES_DIR" && stow --no-folding -t "$HOME" .; }
+
+# Print repo-relative directories that an earlier stow "folded", i.e. where
+# $HOME/<dir> is itself a symlink to the repo's <dir>. Shallowest first.
+find_folded_dirs() {
+    [[ -d "$DOTFILES_DIR/.git" ]] || return 0
+    local repo
+    repo=$(cd "$DOTFILES_DIR" && pwd -P)
+    git -C "$DOTFILES_DIR" ls-files | while IFS= read -r f; do
+        f=$(dirname "$f")
+        while [[ "$f" != "." ]]; do printf '%s\n' "$f"; f=$(dirname "$f"); done
+    done | sort -u | while IFS= read -r dir; do
+        if [[ -L "$HOME/$dir" && -d "$HOME/$dir" ]] \
+            && [[ "$(cd "$HOME/$dir" && pwd -P)" == "$repo/$dir" ]]; then
+            printf '%s\n' "$dir"
+        fi
+    done
+}
+
+# Files apps wrote through a folded link landed inside the repo: everything
+# untracked (including gitignored) under <dir>
+repo_untracked_files() { git -C "$DOTFILES_DIR" ls-files --others -- "$1"; }
+
+# Replace the folded symlink $HOME/<dir> with a real directory and move the
+# app-written files out of the repo into it
+unfold_dir() {
+    local dir=$1 f moved=0
+    rm "$HOME/$dir"
+    mkdir -p "$HOME/$dir"
+    while IFS= read -r f; do
+        mkdir -p "$HOME/$(dirname "$f")"
+        mv -n "$DOTFILES_DIR/$f" "$HOME/$f"
+        moved=$((moved + 1))
+    done < <(repo_untracked_files "$dir")
+    # Remove directories left empty in the repo by the move (git tracks no empty dirs)
+    find "$DOTFILES_DIR/$dir" -mindepth 1 -type d -empty -delete
+    ok "~/$dir is a real directory again ($moved app-written file(s) moved out of the repo)"
+}
 
 # Check if command exists
 require_cmd() {
@@ -154,8 +193,23 @@ do_theme() {
 do_stow() {
     section "4/4 · Stowing dotfiles"
     info "Target: ${C_DIM}$HOME${C_RESET}"
+
+    # Repair directories folded by an earlier stow without --no-folding
+    local folded dir
+    folded=$(find_folded_dirs)
+    if [[ -n "$folded" ]]; then
+        while IFS= read -r dir; do
+            warn "~/$dir is a symlink into the repo (folded by an earlier stow)"
+            if [[ $PREVIEW -eq 1 ]]; then
+                info "[preview] would replace it with a real directory and move $(repo_untracked_files "$dir" | wc -l) app-written file(s) out of the repo"
+            else
+                unfold_dir "$dir"
+            fi
+        done <<< "$folded"
+    fi
+
     if [[ $PREVIEW -eq 1 ]]; then
-        info "[preview] would run: stow -t $HOME .  (from $DOTFILES_DIR)"
+        info "[preview] would run: stow --no-folding -t $HOME .  (from $DOTFILES_DIR)"
     else
         run_with_spinner "stowing dotfiles" stow_dotfiles
         ok "dotfiles stowed"
