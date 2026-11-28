@@ -4,16 +4,6 @@
 
 palette = 'ares'
 
-[palettes.ares]
-color_darkgreen = '#072620'
-color_lightgray = '#94ADAA'
-color_darkbrown = '#380D00'
-color_yellow = '#F2B705'
-color_lightorange = '#F28705'
-color_mediumorange = '#F25C05'
-color_darkorange = '#F23005'
-color_purewhite = '#ffffff'
-
 # Minimalist bracket format
 format = """\
 [┌──\\[](color_yellow)\
@@ -94,3 +84,15 @@ disabled = true
 disabled = true
 [time]
 disabled = true
+
+# Palette (must stay below all top-level keys such as format, or TOML
+# would put them inside this table)
+[palettes.ares]
+color_darkgreen = '#072620'
+color_lightgray = '#94ADAA'
+color_darkbrown = '#380D00'
+color_yellow = '#F2B705'
+color_lightorange = '#F28705'
+color_mediumorange = '#F25C05'
+color_darkorange = '#F23005'
+color_purewhite = '#ffffff'
