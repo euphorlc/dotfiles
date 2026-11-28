@@ -138,7 +138,7 @@ do_configure() {
 do_create() {
     section "3/3 · Creating container"
     info "[preview] would run: distrobox create --name $CONTAINER_NAME --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME"
-    info "[preview] would set theme '$CONTAINER_THEME' in container ~/.env"
+    info "[preview] would write theme '$CONTAINER_THEME' to $CONTAINER_HOME/.env"
     ok "container '$CONTAINER_NAME' would be created (preview)"
 }
 

@@ -180,7 +180,7 @@ do_create() {
     section "3/3 · Creating container"
     if [[ $PREVIEW -eq 1 ]]; then
         info "[preview] would run: distrobox create --name $CONTAINER_NAME --image fedora:$FEDORA_VERSION --home $CONTAINER_HOME"
-        info "[preview] would set theme '$CONTAINER_THEME' in container ~/.env"
+        info "[preview] would write theme '$CONTAINER_THEME' to $CONTAINER_HOME/.env"
         ok "container '$CONTAINER_NAME' would be created (preview)"
     else
         info "creating distrobox container '$CONTAINER_NAME'..."
@@ -192,7 +192,7 @@ do_create() {
 
         # Write theme to container
         info "setting theme '$CONTAINER_THEME' in container..."
-        distrobox enter "$CONTAINER_NAME" -- bash -c "printf '%s\n' '$CONTAINER_THEME' > ~/.env"
+        printf '%s\n' "$CONTAINER_THEME" > "$CONTAINER_HOME/.env"
         ok "theme '$CONTAINER_THEME' set in container"
     fi
 }
