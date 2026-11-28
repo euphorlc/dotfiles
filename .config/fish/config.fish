@@ -2,10 +2,13 @@
 # Fish shell configuration
 # Only run in interactive shells
 if status is-interactive
-    # Set locale
-    set -x LANG "en_US.UTF-8"
-    set -x LANGUAGE "en_US.UTF-8"
-    set -x LC_ALL "en_US.UTF-8"
+    # Locale: use en_US.UTF-8 only if it is installed. Minimal images (e.g.
+    # Ubuntu 26.04 WSL) ship only C.UTF-8, and exporting a missing locale makes
+    # every child process (bash, tmux panes, ...) print setlocale warnings.
+    # Never force LC_ALL: it overrides every per-category setting.
+    if locale -a 2>/dev/null | string match -qir '^en_US\.utf-?8$'
+        set -gx LANG en_US.UTF-8
+    end
     set -gx COLORTERM truecolor
 
     # Read theme from ~/.env. Always re-read it rather than trusting an
@@ -61,5 +64,8 @@ if status is-interactive
     and test -z "$TMUX"
     and test "$TERM_PROGRAM" != "vscode"
     and command -v tmux >/dev/null 2>&1
+    # tmux opens new windows with $SHELL (read when the server starts), which
+    # is the login shell, often bash. Point it at fish so panes run fish.
+    set -gx SHELL (status fish-path 2>/dev/null; or command -v fish)
     exec tmux new-session -A -s main
 end
