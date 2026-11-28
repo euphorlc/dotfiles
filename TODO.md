@@ -6,8 +6,7 @@
 
 ### Fixes (from repo review, 2026-11-28)
 
-- [ ] Container provisioning: container uses a separate `--home`, so it gets no stowed dotfiles, and `fedora` image lacks fish/starship/tmux/stow
-- [ ] `config.fish`: `TMUX_TMPDIR` theme detection is dead code (nothing sets it); host and container may share one tmux server — use per-theme `TMUX_TMPDIR` or `tmux -L <theme>`
+- [ ] Verify container provisioning on a real Silverblue host (tested only with stubbed `distrobox`/`stow`): `--volume` mount, starship install, fish login shell persisting across `distrobox enter`
 
 ### Starship restructure
 
@@ -40,6 +39,8 @@
 
 ## Done
 
+- [x] `create-container.sh`: stow dotfiles into the container home and install git/fish/tmux/starship inside the container
+- [x] `config.fish`: replace dead `TMUX_TMPDIR` theme detection; always read `~/.env` (container no longer inherits host theme); per-container tmux server via `CONTAINER_ID`
 - [x] `bootstrap.sh`: default `REPO_URL` pointed at a `YOUR_USERNAME` placeholder; now the real repo
 - [x] `.gitignore`: fix stale `home/.config/fish/fish_variables` path
 - [x] tmux: auto-install TPM and plugins on first start

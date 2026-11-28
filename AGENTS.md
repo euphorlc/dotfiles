@@ -92,13 +92,19 @@ On Fedora Silverblue (immutable host), setup uses two scripts:
 4. Prints hint to run `scripts/create-container.sh`
 
 **create-container.sh** (creates development container):
-1. Verifies Silverblue environment
+1. Verifies Silverblue environment; checks for `distrobox`, `stow` and `$DOTFILES_DIR` (default `~/.dotfiles`)
 2. Prompts for container name (default: `dev-<host-theme>`)
 3. Prompts for container theme (independent of host theme)
-4. Creates container with `distrobox create --name <name> --image fedora:<version> --home ~/.local/share/distrobox-homes/<name>`
-5. Writes container theme to container's `~/.env`
+4. Creates container with `distrobox create --name <name> --image fedora:<version> --home ~/.local/share/distrobox-homes/<name> --volume $DOTFILES_DIR:$DOTFILES_DIR`
+5. Writes container theme to `<container home>/.env` (from the host — it is a plain host directory)
+6. Stows the dotfiles from the host into the container home with `stow --no-folding` (files linked individually, so the container's `~/.config` stays a real directory)
+7. Provisions inside the container: `dnf install git fish tmux`, starship (dnf, falling back to the official installer), and fish as login shell. Output goes to `<container home>/.dotfiles-provision.log`
 
-The container uses a **separate home** (`--home ~/.local/share/distrobox-homes/<name>`), so it does *not* see the host's stowed dotfiles, and the `fedora` image does not ship fish/starship/tmux/stow. Provisioning the container (packages + stowing into the container home) is an open item in TODO.md.
+The container has a **separate home**; the `--volume` mount puts the repo at the same path inside the container so stow's relative symlinks resolve.
+
+**Per-environment isolation** (handled in `config.fish`):
+- `WORKSPACE_THEME` is always re-read from `~/.env`, because distrobox passes the host environment (including the host's `WORKSPACE_THEME`) into the container.
+- Inside a container (`CONTAINER_ID` is set by distrobox), `TMUX_TMPDIR` is set to `/tmp/distrobox-tmux-$CONTAINER_ID`, so each container gets its own tmux server instead of attaching to the host's `main` session.
 
 Host and container can have different themes. On regular Linux/WSL, only `bootstrap.sh` is used.
 
