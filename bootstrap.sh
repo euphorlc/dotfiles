@@ -7,7 +7,7 @@
 set -euo pipefail
 
 # Configuration
-REPO_URL="${DOTFILES_REPO_URL:-https://github.com/YOUR_USERNAME/dotfiles.git}"
+REPO_URL="${DOTFILES_REPO_URL:-https://github.com/euphorlc/dotfiles.git}"
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 ENV_FILE="$HOME/.env"
 PREVIEW=0

@@ -84,7 +84,7 @@ do_deps() {
 # Simulated step 2: Clone repository
 do_clone() {
     section "2/4 · Cloning repository"
-    info "Repository: ${C_DIM}https://github.com/YOUR_USERNAME/dotfiles.git${C_RESET}"
+    info "Repository: ${C_DIM}https://github.com/euphorlc/dotfiles.git${C_RESET}"
     info "Destination: ${C_DIM}$DOTFILES_DIR${C_RESET}"
     spinner 10 "cloning dotfiles (simulated)"
     ok "repository cloned (simulated)"
