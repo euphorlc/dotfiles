@@ -1,0 +1,31 @@
+# themes/starship/vulcan.toml
+# Vulcan palette: navy & seafoam cyan (main terminal theme).
+# Role keys are defined by [palettes.default] in .config/starship.toml.
+# After editing, run scripts/build-starship-themes.sh.
+[palettes.vulcan]
+# user / os segment (first segment)
+user_bg = '#23495D'
+user_fg = '#DAF2E9'
+root_bg = '#9B222B'
+root_fg = '#DAF2E9'
+# directory segment
+dir_bg = '#DAF2E9'
+dir_fg = '#1C2638'
+# git segment
+git_bg = '#F14E52'
+git_fg = '#DAF2E9'
+# language segment
+lang_bg = '#39707A'
+lang_fg = '#DAF2E9'
+# environment segment (docker, conda)
+env_bg = '#1C2638'
+env_fg = '#95E0CC'
+# time segment (last segment)
+time_bg = '#95E0CC'
+time_fg = '#1C2638'
+# prompt character
+prompt_ok = '#95E0CC'
+prompt_err = '#F14E52'
+prompt_vim = '#95E0CC'
+prompt_vim_replace = '#39707A'
+prompt_vim_visual = '#9B222B'

@@ -1,29 +1,22 @@
-# .dotfiles/.config/starship_vulcan.toml
-# Vulcan Starship theme — powerline aesthetic
+# GENERATED FILE - DO NOT EDIT.
+# Layout:  .config/starship.toml
+# Palette: themes/starship/vulcan.toml
+# Rebuild: scripts/build-starship-themes.sh
 "$schema" = 'https://starship.rs/config-schema.json'
 
 palette = 'vulcan'
 
-[palettes.vulcan]
-color_base = '#1C2638'
-color_cyan = '#23495D'
-color_teal = '#39707A'
-color_seafoam = '#95E0CC'
-color_mint = '#DAF2E9'
-color_crimson = '#9B222B'
-color_red = '#F14E52'
-
-# Powerline format using vulcan palette
+# Powerline format
 format = """\
-[█](color_cyan)\
+[█](user_bg)\
 $os\
 $username\
-[](bg:color_mint fg:color_cyan)\
+[](bg:dir_bg fg:user_bg)\
 $directory\
-[](fg:color_mint bg:color_red)\
+[](fg:dir_bg bg:git_bg)\
 $git_branch\
 $git_status\
-[](fg:color_red bg:color_teal)\
+[](fg:git_bg bg:lang_bg)\
 $c\
 $rust\
 $golang\
@@ -33,18 +26,18 @@ $java\
 $kotlin\
 $haskell\
 $python\
-[](fg:color_teal bg:color_base)\
+[](fg:lang_bg bg:env_bg)\
 $docker_context\
 $conda\
-[](fg:color_base bg:color_seafoam)\
+[](fg:env_bg bg:time_bg)\
 $time\
-[█ ](fg:color_seafoam)\
+[█ ](fg:time_bg)\
 $line_break$character"""
 
 # OS module
 [os]
 disabled = false
-style = "bg:color_cyan fg:color_mint"
+style = "bg:user_bg fg:user_fg"
 
 # OS symbols
 [os.symbols]
@@ -73,13 +66,13 @@ RedHatEnterprise = "󱄛"
 # Username module
 [username]
 show_always = true
-style_user = "bg:color_cyan fg:color_mint"
-style_root = "bg:color_crimson fg:color_mint"
+style_user = "bg:user_bg fg:user_fg"
+style_root = "bg:root_bg fg:root_fg"
 format = '[  $user ]($style)'
 
 # Directory module
 [directory]
-style = "fg:color_base bg:color_mint"
+style = "fg:dir_fg bg:dir_bg"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
@@ -95,77 +88,77 @@ truncation_symbol = "…/"
 # Git branch module
 [git_branch]
 symbol = ""
-style = "bg:color_red"
-format = '[[ $symbol $branch ](fg:color_mint bg:color_red)]($style)'
+style = "bg:git_bg"
+format = '[[ $symbol $branch ](fg:git_fg bg:git_bg)]($style)'
 
 # Git status module
 [git_status]
-style = "bg:color_red"
-format = '[[($all_status$ahead_behind )](fg:color_mint bg:color_red)]($style)'
+style = "bg:git_bg"
+format = '[[($all_status$ahead_behind )](fg:git_fg bg:git_bg)]($style)'
 
 # Language modules
 [nodejs]
 symbol = ""
-style = "bg:color_teal"
-format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
 [c]
 symbol = " "
-style = "bg:color_teal"
-format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
 [rust]
 symbol = ""
-style = "bg:color_teal"
-format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
 [golang]
 symbol = ""
-style = "bg:color_teal"
-format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
 [php]
 symbol = ""
-style = "bg:color_teal"
-format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
 [java]
 symbol = " "
-style = "bg:color_teal"
-format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
 [kotlin]
 symbol = ""
-style = "bg:color_teal"
-format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
 [haskell]
 symbol = ""
-style = "bg:color_teal"
-format = '[[ $symbol( $version) ](fg:color_mint bg:color_teal)]($style)'
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
 [python]
 symbol = ""
-style = "bg:color_teal"
-format = '[[ ${symbol} (${version})( \($virtualenv\)) ](fg:color_mint bg:color_teal)]($style)'
+style = "bg:lang_bg"
+format = '[[ ${symbol} (${version})( \($virtualenv\)) ](fg:lang_fg bg:lang_bg)]($style)'
 
 # Docker context module
 [docker_context]
 symbol = ""
-style = "bg:color_base"
-format = '[[ $symbol( $context) ](fg:color_seafoam bg:color_base)]($style)'
+style = "bg:env_bg"
+format = '[[ $symbol( $context) ](fg:env_fg bg:env_bg)]($style)'
 
 # Conda module
 [conda]
-style = "bg:color_base"
-format = '[[ $symbol( $environment) ](fg:color_seafoam bg:color_base)]($style)'
+style = "bg:env_bg"
+format = '[[ $symbol( $environment) ](fg:env_fg bg:env_bg)]($style)'
 
 # Time module
 [time]
 disabled = false
 time_format = "%R"
-style = "bg:color_seafoam"
-format = '[[  $time ](fg:color_base bg:color_seafoam)]($style)'
+style = "bg:time_bg"
+format = '[[  $time ](fg:time_fg bg:time_bg)]($style)'
 
 # Line break module
 [line_break]
@@ -174,9 +167,41 @@ disabled = false
 # Character module
 [character]
 disabled = false
-success_symbol = '[▸](bold fg:color_seafoam)'
-error_symbol = '[▸](bold fg:color_red)'
-vimcmd_symbol = '[◂](bold fg:color_seafoam)'
-vimcmd_replace_one_symbol = '[◂](bold fg:color_teal)'
-vimcmd_replace_symbol = '[◂](bold fg:color_teal)'
-vimcmd_visual_symbol = '[◂](bold fg:color_crimson)'
+success_symbol = '[▸](bold fg:prompt_ok)'
+error_symbol = '[▸](bold fg:prompt_err)'
+vimcmd_symbol = '[◂](bold fg:prompt_vim)'
+vimcmd_replace_one_symbol = '[◂](bold fg:prompt_vim_replace)'
+vimcmd_replace_symbol = '[◂](bold fg:prompt_vim_replace)'
+vimcmd_visual_symbol = '[◂](bold fg:prompt_vim_visual)'
+
+# themes/starship/vulcan.toml
+# Vulcan palette: navy & seafoam cyan (main terminal theme).
+# Role keys are defined by [palettes.default] in .config/starship.toml.
+# After editing, run scripts/build-starship-themes.sh.
+[palettes.vulcan]
+# user / os segment (first segment)
+user_bg = '#23495D'
+user_fg = '#DAF2E9'
+root_bg = '#9B222B'
+root_fg = '#DAF2E9'
+# directory segment
+dir_bg = '#DAF2E9'
+dir_fg = '#1C2638'
+# git segment
+git_bg = '#F14E52'
+git_fg = '#DAF2E9'
+# language segment
+lang_bg = '#39707A'
+lang_fg = '#DAF2E9'
+# environment segment (docker, conda)
+env_bg = '#1C2638'
+env_fg = '#95E0CC'
+# time segment (last segment)
+time_bg = '#95E0CC'
+time_fg = '#1C2638'
+# prompt character
+prompt_ok = '#95E0CC'
+prompt_err = '#F14E52'
+prompt_vim = '#95E0CC'
+prompt_vim_replace = '#39707A'
+prompt_vim_visual = '#9B222B'

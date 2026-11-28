@@ -1,23 +1,52 @@
 # .dotfiles/.config/starship.toml
+# Base Starship layout: the powerline design shared by palette-based themes.
+#
+# Colors are referenced only by role names (user_bg, dir_fg, git_bg, ...).
+# A theme supplies values for every role in themes/starship/<name>.toml, and
+# scripts/build-starship-themes.sh generates .config/starship_<name>.toml from
+# this file + that palette. Edit layout here, colors there; never edit the
+# generated files. (starship_mars.toml is a standalone theme, not generated.)
+#
+# The default palette at the bottom uses ANSI colors, so this file also works
+# on its own (config.fish falls back to it when no WORKSPACE_THEME is set).
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Base Starship configuration
-# Minimal default prompt with shared module definitions
-# Themes override format, palette, and module styles
+palette = 'default'
 
-# Default format (minimal, works standalone)
+# Powerline format
 format = """\
+[█](user_bg)\
+$os\
 $username\
+[](bg:dir_bg fg:user_bg)\
 $directory\
-$character"""
+[](fg:dir_bg bg:git_bg)\
+$git_branch\
+$git_status\
+[](fg:git_bg bg:lang_bg)\
+$c\
+$rust\
+$golang\
+$nodejs\
+$php\
+$java\
+$kotlin\
+$haskell\
+$python\
+[](fg:lang_bg bg:env_bg)\
+$docker_context\
+$conda\
+[](fg:env_bg bg:time_bg)\
+$time\
+[█ ](fg:time_bg)\
+$line_break$character"""
 
 # OS module
 [os]
 disabled = false
-style = "bold blue"
-format = '[$symbol]($style) '
+style = "bg:user_bg fg:user_fg"
 
-# OS symbols for all supported distributions
+# OS symbols
 [os.symbols]
 Windows = "󰍲"
 Ubuntu = "󰕈"
@@ -44,18 +73,18 @@ RedHatEnterprise = "󱄛"
 # Username module
 [username]
 show_always = true
-style_user = "bold green"
-style_root = "bold red"
-format = '[$user]($style) '
+style_user = "bg:user_bg fg:user_fg"
+style_root = "bg:root_bg fg:root_fg"
+format = '[  $user ]($style)'
 
 # Directory module
 [directory]
-style = "bold cyan"
-format = '[$path]($style) '
+style = "fg:dir_fg bg:dir_bg"
+format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
 
-# Directory name substitutions
+# Directory substitutions
 [directory.substitutions]
 "Documents" = "󰈙 "
 "Downloads" = " "
@@ -66,89 +95,120 @@ truncation_symbol = "…/"
 # Git branch module
 [git_branch]
 symbol = ""
-style = "bold magenta"
-format = '[$symbol $branch]($style) '
+style = "bg:git_bg"
+format = '[[ $symbol $branch ](fg:git_fg bg:git_bg)]($style)'
 
 # Git status module
 [git_status]
-style = "bold red"
-format = '[($all_status$ahead_behind)]($style) '
+style = "bg:git_bg"
+format = '[[($all_status$ahead_behind )](fg:git_fg bg:git_bg)]($style)'
 
-# Git commit module
-[git_commit]
-style = "bold yellow"
-format = '[$symbol$hash]($style) '
-
-# Command duration module
-[cmd_duration]
-style = "bold yellow"
-format = '[took $duration]($style) '
-disabled = false
-min_time = 2000
-show_milliseconds = true
-
-# Fill module
-[fill]
-symbol = " "
-style = "bold black"
-
-# Prompt character module
-[character]
-success_symbol = '[▸](bold green)'
-error_symbol = '[▸](bold red)'
-vimcmd_symbol = '[◂](bold green)'
-vimcmd_replace_one_symbol = '[◂](bold yellow)'
-vimcmd_replace_symbol = '[◂](bold yellow)'
-vimcmd_visual_symbol = '[◂](bold magenta)'
-
-# Language modules with sensible defaults
+# Language modules
 [nodejs]
-symbol = " "
-style = "bold green"
-format = '[$symbol$version]($style) '
-
-[rust]
-symbol = " "
-style = "bold red"
-format = '[$symbol$version]($style) '
-
-[golang]
-symbol = " "
-style = "bold cyan"
-format = '[$symbol$version]($style) '
-
-[python]
-symbol = " "
-style = "bold yellow"
-format = '[$symbol$version${virtualenv}]($style) '
-
-[php]
-symbol = " "
-style = "bold magenta"
-format = '[$symbol$version]($style) '
-
-[java]
-symbol = " "
-style = "bold red"
-format = '[$symbol$version]($style) '
+symbol = ""
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
 [c]
 symbol = " "
-style = "bold blue"
-format = '[$symbol$version]($style) '
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
 
+[rust]
+symbol = ""
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
+
+[golang]
+symbol = ""
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
+
+[php]
+symbol = ""
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
+
+[java]
+symbol = " "
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
+
+[kotlin]
+symbol = ""
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
+
+[haskell]
+symbol = ""
+style = "bg:lang_bg"
+format = '[[ $symbol( $version) ](fg:lang_fg bg:lang_bg)]($style)'
+
+[python]
+symbol = ""
+style = "bg:lang_bg"
+format = '[[ ${symbol} (${version})( \($virtualenv\)) ](fg:lang_fg bg:lang_bg)]($style)'
+
+# Docker context module
 [docker_context]
-symbol = " "
-style = "bold blue"
-format = '[$symbol$context]($style) '
+symbol = ""
+style = "bg:env_bg"
+format = '[[ $symbol( $context) ](fg:env_fg bg:env_bg)]($style)'
 
+# Conda module
 [conda]
-symbol = "󰜄 "
-style = "bold magenta"
-format = '[$symbol$environment]($style) '
+style = "bg:env_bg"
+format = '[[ $symbol( $environment) ](fg:env_fg bg:env_bg)]($style)'
 
+# Time module
 [time]
 disabled = false
-time_format = "%H:%M"
-style = "bold white"
-format = '[$symbol$time]($style) '
+time_format = "%R"
+style = "bg:time_bg"
+format = '[[  $time ](fg:time_fg bg:time_bg)]($style)'
+
+# Line break module
+[line_break]
+disabled = false
+
+# Character module
+[character]
+disabled = false
+success_symbol = '[▸](bold fg:prompt_ok)'
+error_symbol = '[▸](bold fg:prompt_err)'
+vimcmd_symbol = '[◂](bold fg:prompt_vim)'
+vimcmd_replace_one_symbol = '[◂](bold fg:prompt_vim_replace)'
+vimcmd_replace_symbol = '[◂](bold fg:prompt_vim_replace)'
+vimcmd_visual_symbol = '[◂](bold fg:prompt_vim_visual)'
+
+# @default-palette
+# Everything from the marker above to the end of file is replaced by the theme
+# palette when generating. This table is also the role reference: every theme
+# palette must define all of these keys.
+[palettes.default]
+# user / os segment (first segment)
+user_bg = 'blue'
+user_fg = 'bright-white'
+root_bg = 'red'
+root_fg = 'bright-white'
+# directory segment
+dir_bg = 'white'
+dir_fg = 'black'
+# git segment
+git_bg = 'red'
+git_fg = 'bright-white'
+# language segment
+lang_bg = 'cyan'
+lang_fg = 'black'
+# environment segment (docker, conda)
+env_bg = 'black'
+env_fg = 'cyan'
+# time segment (last segment)
+time_bg = 'bright-cyan'
+time_fg = 'black'
+# prompt character
+prompt_ok = 'green'
+prompt_err = 'red'
+prompt_vim = 'green'
+prompt_vim_replace = 'yellow'
+prompt_vim_visual = 'purple'
