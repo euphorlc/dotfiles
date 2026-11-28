@@ -40,7 +40,7 @@ dotfiles/
 
 Two themes are available, selected during bootstrap and stored in `~/.env` (the file contains only the theme name, e.g. `mars`):
 
-- **mars** — Dark green & orange, minimalist, designed for a **pentesting environment**. Always shows `user⊶host`, directory and command duration; no git, language or docker modules. Fish theme: named ANSI colors (yellow/green).
+- **mars** — Dark green & orange, minimalist, designed for a **pentesting environment**. Always shows `user⊶host`, directory and command duration; no git, language or docker modules. Fish theme: hex colors from the mars palette (yellow/orange).
 - **vulcan** — Navy & seafoam cyan, powerline aesthetic with the full module set. Fish theme: hex color palette.
 
 Theme routing happens in `config.fish` (sets `STARSHIP_CONFIG` and sources theme file) and `.tmux.conf` (sources theme file via `if-shell`). If `WORKSPACE_THEME` is unset, `config.fish` falls back to the base `starship.toml`.
@@ -68,7 +68,8 @@ Note: Starship only renders modules referenced in `format` (unless `$all` is use
 1. `bootstrap.sh` checks for `git` and `stow`
 2. Clones repo to `~/.dotfiles` (or updates if exists)
 3. Prompts for theme choice, writes to `~/.env`
-4. Runs `stow -t $HOME .` to symlink all files
+4. Repairs directories folded by an earlier stow (`$HOME/<dir>` symlinked to the repo's `<dir>`, e.g. `~/.config -> .dotfiles/.config`): replaces the link with a real directory and moves files apps wrote through it (untracked/gitignored files in the repo) back into `$HOME`
+5. Runs `stow --no-folding -t $HOME .` to symlink all files individually
 
 Preview mode: `bootstrap.sh --preview` runs without mutations.
 
@@ -128,6 +129,7 @@ All scripts use `set -euo pipefail`. Keep in mind:
 - **Long-running commands go through `run_with_spinner "message" cmd args...`**. It waits on the specific PID and propagates the exit code. Never use `cmd & spinner $!; wait` — a bare `wait` always returns 0 and hides failures.
 - To run a command in another directory, wrap it in a small function (e.g. `stow_dotfiles`) and pass the function name; it runs in a background subshell so `cd` does not leak.
 - Every mutating step must honor `PREVIEW=1` (`--preview` / `--dry-run`).
+- Always stow with `--no-folding`. Without it, stow links a whole directory (e.g. `~/.config`) into the repo when it does not exist yet, and every app then writes its config into the repo.
 - `*_preview.sh` scripts duplicate their real counterparts; until they are removed (see TODO.md), mirror UI/flow changes in both.
 - Check scripts with `bash -n` (and `shellcheck` if available) before committing.
 
@@ -140,4 +142,4 @@ When making changes with AI assistance:
 - **Theme parity**: Starship parity is automatic for generated themes — change the base and rebuild. Mars is independent — see *Starship config relationships*. Fish and tmux theme files should keep the same set of variables/options across themes.
 - **Stow compatibility**: files must remain in their stow-compatible positions at repo root. Do not add files directly to `$HOME` paths. Any new repo-only file (docs, scripts, tooling) **must** be added to `.stow-local-ignore`, or stow will symlink it into `$HOME`.
 - **No secrets**: never commit credentials, tokens, or personal data.
-- **Test changes** by running `bootstrap.sh --preview` or manually running `stow -t $HOME .` from the repo root.
+- **Test changes** by running `bootstrap.sh --preview` or manually running `stow --no-folding -t $HOME .` from the repo root.

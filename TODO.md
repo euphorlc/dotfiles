@@ -8,6 +8,12 @@
 
 - [ ] Verify container provisioning on a real Silverblue host (tested only with stubbed `distrobox`/`stow`): `--volume` mount, starship install, fish login shell persisting across `distrobox enter`
 
+### Terminal colors (tmux owns the look)
+
+- [ ] Add 16-color mappings per theme (from the user's Ptyxis palettes) to the repo
+- [ ] tmux themes: `pane-colours[0..15]` from those mappings (tmux 3.3+), `window-style`/`window-active-style` for background + default foreground, `mode-style` for copy mode
+- [ ] Optionally disable the fish greeting (`set -g fish_greeting`)
+
 ### Starship
 
 - [ ] `starship_mars.toml`: `format` sits below `[palettes.ares]`, so TOML parses it as a palette entry and the bracket layout is never applied (Starship falls back to its default format). Fix = move the `palette`/`[palettes.ares]` block below `format`. Mars is hands-off — only with explicit approval.
@@ -39,6 +45,7 @@
 
 ## Done
 
+- [x] `bootstrap.sh`: stow with `--no-folding`, and repair directories folded by earlier runs (found on a fresh WSL install: `~/.config -> .dotfiles/.config`, so every app wrote its config into the repo)
 - [x] Starship restructure: `starship.toml` is now vulcan's layout with role-named colors + ANSI default palette; `starship_vulcan.toml` is generated from it + `themes/starship/vulcan.toml` by `scripts/build-starship-themes.sh` (verified to resolve identically to the original vulcan config). Also fixes vulcan's `format` having been parsed inside `[palettes.vulcan]`.
 - [x] `create-container.sh`: stow dotfiles into the container home and install git/fish/tmux/starship inside the container
 - [x] `config.fish`: replace dead `TMUX_TMPDIR` theme detection; always read `~/.env` (container no longer inherits host theme); per-container tmux server via `CONTAINER_ID`
