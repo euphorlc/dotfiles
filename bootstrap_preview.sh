@@ -116,6 +116,8 @@ do_stow() {
     section "4/4 · Stowing dotfiles"
     info "Target: ${C_DIM}$HOME${C_RESET}"
     info "Checking for directories folded by an earlier stow (simulated)"
+    info "Checking for old links to files no longer stowed (simulated)"
+    info "Checking for existing files in the way; they would be backed up to ~/.dotfiles-backup/ (simulated)"
     spinner 10 "stowing dotfiles with --no-folding (simulated)"
     ok "dotfiles stowed (simulated)"
 }

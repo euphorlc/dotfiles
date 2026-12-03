@@ -95,16 +95,104 @@ run_with_spinner() {
 git_pull_dotfiles() { cd "$DOTFILES_DIR" && git pull --ff-only; }
 stow_dotfiles()     { cd "$DOTFILES_DIR" && stow --no-folding -t "$HOME" .; }
 
+# Canonical repo path (resolves symlinks, e.g. /home -> /var/home on Silverblue)
+repo_path() { (cd "$DOTFILES_DIR" && pwd -P); }
+
+# Print every directory that contains tracked files in the repo, sorted
+# (shallowest first), without "."
+repo_dirs() {
+    git -C "$DOTFILES_DIR" ls-files | while IFS= read -r f; do
+        f=$(dirname "$f")
+        while [[ "$f" != "." ]]; do printf '%s\n' "$f"; f=$(dirname "$f"); done
+    done | sort -u
+}
+
+# Print the repo-relative paths stow will link, one per line. Uses stow's own
+# dry run into an empty directory, so .stow-local-ignore is applied by stow
+# itself and the list is exactly what a real stow would link.
+stow_link_list() {
+    local empty out rc=0
+    empty=$(mktemp -d)
+    out=$(cd "$DOTFILES_DIR" && stow -n -v --no-folding -t "$empty" . 2>&1) || rc=$?
+    rmdir "$empty"
+    if [[ $rc -ne 0 ]]; then
+        err "stow dry run failed:"; printf '%s\n' "$out" >&2
+        return "$rc"
+    fi
+    printf '%s\n' "$out" | sed -n 's/^LINK: \(.*\) => .*$/\1/p'
+}
+
+# Print links in $HOME that point into the repo but are no longer in stow's
+# link list: files deleted from the repo or now ignored. Only $HOME itself and
+# directories that exist in the repo are scanned (not recursively), so this
+# stays fast. Needs the global WANTED set (path -> 1) from stow_link_list.
+find_obsolete_links() {
+    local repo dir base link rel
+    repo=$(repo_path)
+    { printf '.\n'; repo_dirs; } | while IFS= read -r dir; do
+        base=$HOME; [[ "$dir" != "." ]] && base="$HOME/$dir"
+        [[ -d "$base" && ! -L "$base" ]] || continue
+        find "$base" -mindepth 1 -maxdepth 1 -type l
+    done | while IFS= read -r link; do
+        [[ "$(readlink -m "$link")" == "$repo/"* ]] || continue
+        rel=${link#"$HOME"/}
+        if [[ -z "${WANTED[$rel]:-}" ]]; then printf '%s\n' "$rel"; fi
+    done | sort
+}
+
+# Remove an obsolete link and any parent directories it leaves empty
+prune_link() {
+    local rel=$1 d
+    rm "$HOME/$rel"
+    d=$(dirname "$rel")
+    while [[ "$d" != "." ]] && rmdir "$HOME/$d" 2>/dev/null; do d=$(dirname "$d"); done
+}
+
+# Print paths in $HOME that would block stow: anything at a link location that
+# is not already our link (a real file, a directory, a link elsewhere), or a
+# parent directory that is a foreign symlink or not a directory at all.
+find_conflicts() {
+    local repo rel d bad
+    repo=$(repo_path)
+    for rel in "${!WANTED[@]}"; do
+        # Parent components: report the shallowest one that is in the way
+        bad="" d=$(dirname "$rel")
+        while [[ "$d" != "." ]]; do
+            if [[ -L "$HOME/$d" ]]; then
+                # A folded dir pointing into the repo is repaired separately
+                [[ "$(readlink -m "$HOME/$d")" == "$repo/$d" ]] || bad=$d
+            elif [[ -e "$HOME/$d" && ! -d "$HOME/$d" ]]; then
+                bad=$d
+            fi
+            d=$(dirname "$d")
+        done
+        if [[ -n "$bad" ]]; then printf '%s\n' "$bad"; continue; fi
+
+        if [[ -L "$HOME/$rel" ]]; then
+            [[ "$(readlink -m "$HOME/$rel")" == "$repo/$rel" ]] && continue
+        elif [[ ! -e "$HOME/$rel" ]]; then
+            continue
+        fi
+        printf '%s\n' "$rel"
+    done | sort -u
+}
+
+# Move conflicting paths to BACKUP_DIR, keeping their relative layout
+backup_conflicts() {
+    local rel
+    for rel in "$@"; do
+        mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+        mv "$HOME/$rel" "$BACKUP_DIR/$rel"
+    done
+}
+
 # Print repo-relative directories that an earlier stow "folded", i.e. where
 # $HOME/<dir> is itself a symlink to the repo's <dir>. Shallowest first.
 find_folded_dirs() {
     [[ -d "$DOTFILES_DIR/.git" ]] || return 0
     local repo
-    repo=$(cd "$DOTFILES_DIR" && pwd -P)
-    git -C "$DOTFILES_DIR" ls-files | while IFS= read -r f; do
-        f=$(dirname "$f")
-        while [[ "$f" != "." ]]; do printf '%s\n' "$f"; f=$(dirname "$f"); done
-    done | sort -u | while IFS= read -r dir; do
+    repo=$(repo_path)
+    repo_dirs | while IFS= read -r dir; do
         if [[ -L "$HOME/$dir" && -d "$HOME/$dir" ]] \
             && [[ "$(cd "$HOME/$dir" && pwd -P)" == "$repo/$dir" ]]; then
             printf '%s\n' "$dir"
@@ -194,8 +282,15 @@ do_stow() {
     section "4/4 · Stowing dotfiles"
     info "Target: ${C_DIM}$HOME${C_RESET}"
 
-    # Repair directories folded by an earlier stow without --no-folding
-    local folded dir
+    if [[ ! -d "$DOTFILES_DIR/.git" ]]; then
+        # Only possible in preview mode on a machine without the repo yet
+        info "[preview] repository not cloned yet: skipping link checks"
+        info "[preview] would run: stow --no-folding -t $HOME .  (from $DOTFILES_DIR)"
+        return 0
+    fi
+
+    # 1. Repair directories folded by an earlier stow without --no-folding
+    local folded dir rel answer
     folded=$(find_folded_dirs)
     if [[ -n "$folded" ]]; then
         while IFS= read -r dir; do
@@ -208,6 +303,50 @@ do_stow() {
         done <<< "$folded"
     fi
 
+    # What stow will link, according to stow itself
+    local links
+    links=$(stow_link_list)
+    declare -gA WANTED=()
+    while IFS= read -r rel; do [[ -n "$rel" ]] && WANTED[$rel]=1; done <<< "$links"
+    [[ ${#WANTED[@]} -gt 0 ]] || { err "stow reports nothing to link in $DOTFILES_DIR"; return 1; }
+
+    # 2. Remove links to files that were deleted from the repo or are now ignored
+    local obsolete
+    obsolete=$(find_obsolete_links)
+    if [[ -n "$obsolete" ]]; then
+        warn "$(wc -l <<< "$obsolete") old link(s) point to files no longer stowed:"
+        while IFS= read -r rel; do
+            printf "      ${C_DIM}~/%s${C_RESET}\n" "$rel"
+            [[ $PREVIEW -eq 1 ]] || prune_link "$rel"
+        done <<< "$obsolete"
+        if [[ $PREVIEW -eq 1 ]]; then info "[preview] would remove them"; else ok "old links removed"; fi
+    fi
+
+    # 3. Back up files that are in the way, so stow does not abort
+    local conflicts
+    conflicts=$(find_conflicts)
+    if [[ -n "$conflicts" ]]; then
+        BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+        warn "$(wc -l <<< "$conflicts") existing file(s) are in the way:"
+        while IFS= read -r rel; do printf "      ${C_DIM}~/%s${C_RESET}\n" "$rel"; done <<< "$conflicts"
+        if [[ $PREVIEW -eq 1 ]]; then
+            info "[preview] would ask to move them to $BACKUP_DIR"
+        else
+            printf "  ${C_CYAN}Move them to ${BACKUP_DIR/#$HOME/\~} and continue? [Y/n]:${C_RESET} "
+            answer=""
+            read -r answer || true
+            if [[ "$answer" =~ ^[Nn] ]]; then
+                err "aborted: nothing was stowed (files left in place)"
+                exit 1
+            fi
+            local -a conflict_list
+            mapfile -t conflict_list <<< "$conflicts"
+            backup_conflicts "${conflict_list[@]}"
+            ok "backed up to $BACKUP_DIR"
+        fi
+    fi
+
+    # 4. Stow
     if [[ $PREVIEW -eq 1 ]]; then
         info "[preview] would run: stow --no-folding -t $HOME .  (from $DOTFILES_DIR)"
     else
