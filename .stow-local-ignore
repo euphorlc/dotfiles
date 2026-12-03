@@ -28,9 +28,9 @@ venv
 
 ^/bootstrap.sh
 ^/bootstrap_preview.sh
-^/scripts/
-^/themes/
+^/scripts
+^/themes
 ^/AGENTS\.md
 ^/CLAUDE\.md
 ^/TODO\.md
-^/\.kilo/
+^/\.kilo
