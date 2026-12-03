@@ -87,7 +87,10 @@ Version notes: `pane-colours`/`cursor-colour` need tmux 3.3+ and `copy-mode-posi
 2. Clones repo to `~/.dotfiles` (or updates if exists)
 3. Prompts for theme choice, writes to `~/.env`
 4. Repairs directories folded by an earlier stow (`$HOME/<dir>` symlinked to the repo's `<dir>`, e.g. `~/.config -> .dotfiles/.config`): replaces the link with a real directory and moves files apps wrote through it (untracked/gitignored files in the repo) back into `$HOME`
-5. Runs `stow --no-folding -t $HOME .` to symlink all files individually
+5. Gets the exact list of links stow will create from stow itself (`stow -n -v` into an empty temp dir, parsing `LINK:` lines), then:
+   - **prunes old links**: links in `$HOME` (top level and repo directories, non-recursive) that point into the repo but are no longer in that list (file deleted or now ignored), removing parent dirs left empty
+   - **backs up conflicts**: anything at a link location that is not already our link (file, directory, foreign symlink, or a parent that is a foreign symlink/non-directory) is listed and, after a `[Y/n]` prompt, moved to `~/.dotfiles-backup/<YYYYmmdd-HHMMSS>/` keeping its relative path. Answering `n` aborts without changes
+6. Runs `stow --no-folding -t $HOME .` to symlink all files individually
 
 Preview mode: `bootstrap.sh --preview` runs without mutations.
 
@@ -158,6 +161,6 @@ When making changes with AI assistance:
 - **Config files** live at repo root (`.config/`, `.tmux.conf`, etc.). Edit them there; they are symlinked to `$HOME` via stow.
 - **Adding a new theme** requires: new `themes/starship/<name>.toml` palette (then run `scripts/build-starship-themes.sh` to generate `starship_<name>.toml`), new `theme_<name>.fish`, new `.tmux_theme_<name>.conf` (copy an existing one and change its palette section) plus a matching `.local/share/org.gnome.Ptyxis/palettes/<name>.palette`, and updates to `config.fish` routing, `.tmux.conf` routing, and the theme prompts in `bootstrap.sh` / `create-container.sh` (and their preview scripts).
 - **Theme parity**: Starship parity is automatic for generated themes — change the base and rebuild. Mars is independent — see *Starship config relationships*. Fish and tmux theme files should keep the same set of variables/options across themes.
-- **Stow compatibility**: files must remain in their stow-compatible positions at repo root. Do not add files directly to `$HOME` paths. Any new repo-only file (docs, scripts, tooling) **must** be added to `.stow-local-ignore`, or stow will symlink it into `$HOME`.
+- **Stow compatibility**: files must remain in their stow-compatible positions at repo root. Do not add files directly to `$HOME` paths. Any new repo-only file (docs, scripts, tooling) **must** be added to `.stow-local-ignore`, or stow will symlink it into `$HOME`. Ignore directories **without a trailing slash** (`^/scripts`, not `^/scripts/`): stow matches patterns against paths that never end in `/`, so a trailing slash silently ignores nothing. Verify with `stow -n -v --no-folding -t "$(mktemp -d)" .` from the repo root — only real config files should appear as `LINK:` lines.
 - **No secrets**: never commit credentials, tokens, or personal data.
 - **Test changes** by running `bootstrap.sh --preview` or manually running `stow --no-folding -t $HOME .` from the repo root.

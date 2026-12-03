@@ -6,6 +6,8 @@
 
 ### Fixes (from repo review, 2026-11-28)
 
+- [ ] Verify conflict backup / old-link pruning with stow 2.3.1 (Ubuntu 24.04); tested only with stow 2.4.1
+- [ ] Verify tmux `%hidden` palette variables expand on a real tmux (`tmux show -g status-style` shows hex, not `$COLOR8`)
 - [ ] Verify container provisioning on a real Silverblue host (tested only with stubbed `distrobox`/`stow`): `--volume` mount, starship install, fish login shell persisting across `distrobox enter`
 
 ### Starship
@@ -18,14 +20,13 @@
 - [ ] Add Git configuration (.gitconfig with aliases, signing, credential helper)
 - [ ] Add SSH configuration (.ssh/config.d/ templates)
 - [ ] Add health check script (scripts/doctor.sh)
-- [ ] Add uninstall script (scripts/uninstall.sh)
+- [ ] Add uninstall script (scripts/uninstall.sh): `stow -D`, then offer to restore the latest `~/.dotfiles-backup/<timestamp>/`
 - [ ] Create Kilo skill for AI-assisted theme creation (.kilo/skills/create-theme/)
 
 ## Later / Ideas
 
 - [ ] Extract shared UI helpers into `scripts/lib/ui.sh`; drop `*_preview.sh` scripts in favor of the `--preview` flag
 - [ ] Store theme in `~/.config/dotfiles/theme` instead of `~/.env` (generic name; overwritten unconditionally)
-- [ ] Handle stow conflicts in bootstrap (detect pre-existing files, offer backup)
 - [ ] Add support for a third theme
 - [ ] Add Neovim configuration
 - [ ] Add package installer script (scripts/install-packages.sh)
@@ -36,6 +37,9 @@
 
 ## Done
 
+- [x] `.stow-local-ignore`: directory patterns had a trailing slash (`^/scripts/`), which stow never matches, so `scripts/`, `themes/` and `.kilo/` were stowed into `$HOME`
+- [x] bootstrap: prune old links into the repo (deleted or now-ignored files, e.g. `~/scripts/*`, `~/.tmux_colors_*.conf`)
+- [x] bootstrap: handle stow conflicts: list files in the way, ask, back them up to `~/.dotfiles-backup/<timestamp>/` (tested with real stow 2.4.1)
 - [x] Merge `.tmux_colors_<name>.conf` into `.tmux_theme_<name>.conf`: one file per theme with a `%hidden` palette section; shell area and status bar reference the same named colors (verified to resolve to the exact same settings as before)
 - [x] Mars Starship layout applied: moved `[palettes.ares]` below `format` (approved by user); parses identically to the intended config
 - [x] fish: `starship init` only in interactive shells; `l` alias bypasses the `ls -lha` alias
