@@ -30,7 +30,9 @@ dotfiles/
 ├── scripts/
 │   ├── build-starship-themes.sh      # Generate starship_<name>.toml from base + palette
 │   ├── create-container.sh           # Create distrobox container (Silverblue)
-│   └── create-container_preview.sh   # Dry-run preview for create-container.sh
+│   ├── create-container_preview.sh   # Dry-run preview for create-container.sh
+│   └── test-bootstrap.sh             # End-to-end bootstrap test in throwaway HOMEs (CI)
+├── .github/workflows/ci.yml  # CI: shellcheck, syntax checks, bootstrap test
 ├── .stow-local-ignore        # Stow ignore patterns
 ├── .gitignore                # Ignores fish_variables
 ├── AGENTS.md                 # This file (AI/contributor instructions)
@@ -152,7 +154,18 @@ All scripts use `set -euo pipefail`. Keep in mind:
 - Every mutating step must honor `PREVIEW=1` (`--preview` / `--dry-run`).
 - Always stow with `--no-folding`. Without it, stow links a whole directory (e.g. `~/.config`) into the repo when it does not exist yet, and every app then writes its config into the repo.
 - `*_preview.sh` scripts duplicate their real counterparts; until they are removed (see TODO.md), mirror UI/flow changes in both.
-- Check scripts with `bash -n` (and `shellcheck` if available) before committing.
+- Check scripts with `bash -n` and `shellcheck --severity=warning` before committing (CI enforces both). Notes such as SC2059 (color variables in `printf` formats) are intentional and not checked; silence a deliberate warning with an inline `# shellcheck disable=SCxxxx  # reason`.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every push to `main` and on pull requests (ubuntu-24.04: stow 2.3.1, tmux 3.4):
+
+- `bash -n` + `shellcheck --severity=warning` on all scripts
+- `fish -n` on the fish files; every Starship TOML parses (`tomllib`)
+- `scripts/build-starship-themes.sh --check` (generated themes up to date)
+- `scripts/test-bootstrap.sh`: snapshots the working tree (tracked files, uncommitted changes included) into a temp repo and runs `bootstrap.sh` in throwaway HOMEs: stow links only config files (allowlist: `.config/`, `.local/share/org.gnome.Ptyxis/palettes/`, `.tmux*`), fresh install, repeat run, pruning old links, conflict backup and decline, and tmux loading each theme with colors resolved to hex. Run it locally before pushing; it needs `git`, `stow`, `tmux` and touches nothing real.
+
+When a new config location is added (e.g. `.gitconfig`, `.ssh/`), extend the allowlist in `scripts/test-bootstrap.sh`.
 
 ## AI-Assisted Workflow
 
@@ -163,4 +176,4 @@ When making changes with AI assistance:
 - **Theme parity**: Starship parity is automatic for generated themes — change the base and rebuild. Mars is independent — see *Starship config relationships*. Fish and tmux theme files should keep the same set of variables/options across themes.
 - **Stow compatibility**: files must remain in their stow-compatible positions at repo root. Do not add files directly to `$HOME` paths. Any new repo-only file (docs, scripts, tooling) **must** be added to `.stow-local-ignore`, or stow will symlink it into `$HOME`. Ignore directories **without a trailing slash** (`^/scripts`, not `^/scripts/`): stow matches patterns against paths that never end in `/`, so a trailing slash silently ignores nothing. Verify with `stow -n -v --no-folding -t "$(mktemp -d)" .` from the repo root — only real config files should appear as `LINK:` lines.
 - **No secrets**: never commit credentials, tokens, or personal data.
-- **Test changes** by running `bootstrap.sh --preview` or manually running `stow --no-folding -t $HOME .` from the repo root.
+- **Test changes** with `scripts/test-bootstrap.sh` (safe, throwaway HOMEs), `bootstrap.sh --preview`, or manually running `stow --no-folding -t $HOME .` from the repo root.

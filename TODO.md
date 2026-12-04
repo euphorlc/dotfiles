@@ -4,16 +4,15 @@
 
 ## Next
 
-### Fixes (from repo review, 2026-11-28)
+### Manual tests pending
 
-- [ ] Verify conflict backup / old-link pruning with stow 2.3.1 (Ubuntu 24.04); tested only with stow 2.4.1
-- [ ] Verify tmux `%hidden` palette variables expand on a real tmux (`tmux show -g status-style` shows hex, not `$COLOR8`)
-- [ ] Verify container provisioning on a real Silverblue host (tested only with stubbed `distrobox`/`stow`): `--volume` mount, starship install, fish login shell persisting across `distrobox enter`
+- [ ] Verify conflict backup / old-link pruning with stow 2.3.1 (Ubuntu 24.04) on a real machine; CI covers it in throwaway HOMEs once the first run passes
+- [ ] Check the first CI run on GitHub (Actions tab) passes
+- [ ] Verify quick fixes on a real machine: `Ctrl+L` clears, `l` lists in columns, no `Esc` delay in fish, mars shows the two-line bracket prompt
 
 ### Starship
 
 - [ ] `starship_mars.toml`: drop redundant `disabled = true` entries (modules not in `format` are not rendered). Mars is hands-off — only with explicit approval.
-- [ ] Run `scripts/build-starship-themes.sh --check` in CI (with shellcheck)
 
 ### Features
 
@@ -33,10 +32,14 @@
 - [ ] Add distrobox container profiles (dev, work, personal)
 - [ ] Add Containerfile for reproducible dev environments
 - [ ] Add cheatsheet documentation (docs/cheatsheet.md)
-- [ ] Add CI with shellcheck and stow tests
 
 ## Done
 
+- [x] CI (`.github/workflows/ci.yml`): `bash -n` + shellcheck, `fish -n`, TOML parse, `build-starship-themes.sh --check`, and `scripts/test-bootstrap.sh` (end-to-end bootstrap in throwaway HOMEs: stow allowlist, fresh/repeat install, prune, conflict backup/decline, tmux themes resolve)
+- [x] shellcheck clean at warning level: removed unused color variables and `PREVIEW=1` in preview scripts
+- [x] Verified by user: tmux `%hidden` palette variables expand (status bar/background unchanged)
+- [x] Verified by user: container provisioning on a real Silverblue host
+- [x] Verified by user: fish greeting removed
 - [x] `.stow-local-ignore`: directory patterns had a trailing slash (`^/scripts/`), which stow never matches, so `scripts/`, `themes/` and `.kilo/` were stowed into `$HOME`
 - [x] bootstrap: prune old links into the repo (deleted or now-ignored files, e.g. `~/scripts/*`, `~/.tmux_colors_*.conf`)
 - [x] bootstrap: handle stow conflicts: list files in the way, ask, back them up to `~/.dotfiles-backup/<timestamp>/` (tested with real stow 2.4.1)
