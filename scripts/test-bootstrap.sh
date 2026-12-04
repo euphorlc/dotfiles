@@ -3,7 +3,7 @@
 # End-to-end test of bootstrap.sh in throwaway HOME directories (used by CI).
 # Snapshots the working tree (tracked files, including uncommitted changes)
 # into a temporary git repo and bootstraps from it, so nothing real is touched.
-# Needs: git, stow, tmux.
+# Needs: git, stow, tmux, awk, and network (TPM plugins are cloned from GitHub).
 
 set -euo pipefail
 
@@ -92,6 +92,15 @@ for theme in mars vulcan; do
     tmux -S "$sock" kill-server
     check "$theme: window-style resolved to hex ($style)" bash -c '[[ $1 == *bg=#* && $1 != *\$* ]]' _ "$style"
 done
+
+echo "== tmux installs plugins on first start (needs network and awk)"
+H="$WORK/home-conflict"   # bootstrapped above, real TPM not yet installed
+sock="$WORK/tmux-plugins"
+HOME="$H" WORKSPACE_THEME=vulcan tmux -S "$sock" -f "$H/.tmux.conf" new-session -d
+keys=$(tmux -S "$sock" list-keys -T prefix)
+tmux -S "$sock" kill-server
+check "tmux-resurrect and tmux-continuum installed" test -d "$H/.tmux/plugins/tmux-resurrect" -a -d "$H/.tmux/plugins/tmux-continuum"
+check "Prefix + C-s / C-r bound (save/restore)" bash -c '[[ $(grep -cE "prefix +C-[sr] +run-shell" <<< "$1") -eq 2 ]]' _ "$keys"
 
 echo
 if [[ $FAILS -eq 0 ]]; then echo "all tests passed"; else echo "$FAILS test(s) failed (last bootstrap output: $WORK/out.log)"; cat "$WORK/out.log"; exit 1; fi

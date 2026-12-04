@@ -148,7 +148,7 @@ do_create() {
 # Simulated step 4: Provision container
 do_provision() {
     section "4/4 · Provisioning container"
-    info "[preview] would run inside container: dnf install git fish tmux (+ starship), set fish as login shell"
+    info "[preview] would run inside container: dnf install git fish tmux gawk (+ starship), set fish as login shell"
     spinner 10 "provisioning container (simulated)"
     ok "container would be provisioned (preview)"
 }

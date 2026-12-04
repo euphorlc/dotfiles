@@ -13,7 +13,7 @@ readonly W=56
 
 # Runs inside the container (distrobox gives the user passwordless sudo)
 readonly PROVISION_SCRIPT='set -e
-sudo dnf install -y git fish tmux
+sudo dnf install -y git fish tmux gawk
 if ! command -v starship >/dev/null 2>&1; then
     sudo dnf install -y starship || curl -fsSL https://starship.rs/install.sh | sh -s -- -y
 fi
@@ -230,7 +230,7 @@ do_create() {
 do_provision() {
     section "4/4 · Provisioning container"
     if [[ $PREVIEW -eq 1 ]]; then
-        info "[preview] would run inside container: dnf install git fish tmux (+ starship), set fish as login shell"
+        info "[preview] would run inside container: dnf install git fish tmux gawk (+ starship), set fish as login shell"
         ok "container would be provisioned (preview)"
     else
         info "installing git, fish, tmux, starship (first enter initializes the container; this can take a few minutes)"
