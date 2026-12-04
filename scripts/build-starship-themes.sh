@@ -80,8 +80,8 @@ for pfile in "${palettes[@]}"; do
     have=$(palette_keys < "$pfile")
     missing=$(comm -23 <(printf '%s\n' "$required") <(printf '%s\n' "$have"))
     extra=$(comm -13 <(printf '%s\n' "$required") <(printf '%s\n' "$have"))
-    [[ -z "$missing" ]] || die "$pfile is missing roles: $(echo $missing)"
-    [[ -z "$extra" ]] || echo "warning: $pfile has unused keys: $(echo $extra)" >&2
+    [[ -z "$missing" ]] || die "$pfile is missing roles: ${missing//$'\n'/ }"
+    [[ -z "$extra" ]] || echo "warning: $pfile has unused keys: ${extra//$'\n'/ }" >&2
 
     out="$REPO_DIR/.config/starship_$name.toml"
     tmp=$(mktemp)

@@ -5,7 +5,6 @@
 
 set -euo pipefail
 
-PREVIEW=1
 FEDORA_VERSION="41"
 readonly W=56
 
@@ -13,11 +12,10 @@ readonly W=56
 if [[ -t 1 ]]; then
     C_RESET=$'\033[0m'   C_BOLD=$'\033[1m'   C_DIM=$'\033[2m'
     C_RED=$'\033[31m'    C_GREEN=$'\033[32m' C_YELLOW=$'\033[33m'
-    C_BLUE=$'\033[34m'   C_MAGENTA=$'\033[35m' C_CYAN=$'\033[36m'
-    C_WHITE=$'\033[37m'
+    C_CYAN=$'\033[36m'
 else
     C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW=''
-    C_BLUE='' C_MAGENTA='' C_CYAN='' C_WHITE=''
+    C_CYAN=''
 fi
 
 # UI helpers

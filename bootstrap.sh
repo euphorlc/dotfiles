@@ -20,11 +20,10 @@ readonly W=56
 if [[ -t 1 ]]; then
     C_RESET=$'\033[0m'   C_BOLD=$'\033[1m'   C_DIM=$'\033[2m'
     C_RED=$'\033[31m'    C_GREEN=$'\033[32m' C_YELLOW=$'\033[33m'
-    C_BLUE=$'\033[34m'   C_MAGENTA=$'\033[35m' C_CYAN=$'\033[36m'
-    C_WHITE=$'\033[37m'
+    C_CYAN=$'\033[36m'
 else
     C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW=''
-    C_BLUE='' C_MAGENTA='' C_CYAN='' C_WHITE=''
+    C_CYAN=''
 fi
 
 # UI helpers
@@ -217,6 +216,7 @@ unfold_dir() {
     done < <(repo_untracked_files "$dir")
     # Remove directories left empty in the repo by the move (git tracks no empty dirs)
     find "$DOTFILES_DIR/$dir" -mindepth 1 -type d -empty -delete
+    # shellcheck disable=SC2088  # ~ is display text
     ok "~/$dir is a real directory again ($moved app-written file(s) moved out of the repo)"
 }
 
@@ -294,6 +294,7 @@ do_stow() {
     folded=$(find_folded_dirs)
     if [[ -n "$folded" ]]; then
         while IFS= read -r dir; do
+            # shellcheck disable=SC2088  # ~ is display text
             warn "~/$dir is a symlink into the repo (folded by an earlier stow)"
             if [[ $PREVIEW -eq 1 ]]; then
                 info "[preview] would replace it with a real directory and move $(repo_untracked_files "$dir" | wc -l) app-written file(s) out of the repo"
