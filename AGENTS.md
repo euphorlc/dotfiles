@@ -134,7 +134,7 @@ On Fedora Silverblue (immutable host), setup uses two scripts:
 4. Creates container with `distrobox create --name <name> --image fedora:<version> --home ~/.local/share/distrobox-homes/<name> --volume $DOTFILES_DIR:$DOTFILES_DIR`
 5. Writes container theme to `<container home>/.env` (from the host — it is a plain host directory)
 6. Stows the dotfiles from the host into the container home with `stow --no-folding` (files linked individually, so the container's `~/.config` stays a real directory)
-7. Provisions inside the container: `dnf install git fish tmux`, starship (dnf, falling back to the official installer), and fish as login shell. Output goes to `<container home>/.dotfiles-provision.log`
+7. Provisions inside the container: `dnf install git fish tmux gawk` (gawk: TPM needs awk, which minimal Fedora images lack), starship (dnf, falling back to the official installer), and fish as login shell. Output goes to `<container home>/.dotfiles-provision.log`
 
 The container has a **separate home**; the `--volume` mount puts the repo at the same path inside the container so stow's relative symlinks resolve.
 
