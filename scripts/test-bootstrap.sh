@@ -102,5 +102,37 @@ tmux -S "$sock" kill-server
 check "tmux-resurrect and tmux-continuum installed" test -d "$H/.tmux/plugins/tmux-resurrect" -a -d "$H/.tmux/plugins/tmux-continuum"
 check "Prefix + C-s / C-r bound (save/restore)" bash -c '[[ $(grep -cE "prefix +C-[sr] +run-shell" <<< "$1") -eq 2 ]]' _ "$keys"
 
+# run_uninstall HOME INPUT [ARGS]: run the clone's uninstall.sh with stdin answers
+run_uninstall() {
+    local h=$1 input=$2; shift 2
+    HOME="$h" bash "$h/.dotfiles/scripts/uninstall.sh" "$@" <<< "$input" > "$WORK/out.log" 2>&1
+}
+
+echo "== uninstall: preview and decline change nothing"
+H="$WORK/home-conflict"   # has a backup with the original .tmux.conf and config.fish
+check "preview succeeds" run_uninstall "$H" "" --preview
+check "preview kept all $EXPECTED links" test "$(count_links "$H")" -eq "$EXPECTED"
+if run_uninstall "$H" $'n'; then fail "declining should abort"; else pass "declining aborts"; fi
+check "decline kept all $EXPECTED links" test "$(count_links "$H")" -eq "$EXPECTED"
+
+echo "== uninstall: remove links and restore the backup"
+backup=$(find "$H/.dotfiles-backup" -mindepth 1 -maxdepth 1 -type d | head -1)
+echo backup > "$backup/.bashrc"; echo current > "$H/.bashrc"   # occupied again: must be skipped
+check "uninstall succeeds" run_uninstall "$H" $'y\ny'
+check "no links into the repo left" test "$(count_links "$H")" -eq 0
+check "originals restored" test "$(cat "$H/.tmux.conf")" = mine -a "$(cat "$H/.config/fish/config.fish")" = mine
+check "existing file not overwritten, its backup kept" \
+    test "$(cat "$H/.bashrc")" = current -a "$(cat "$backup/.bashrc" 2>/dev/null)" = backup
+check "theme file removed" test ! -e "$H/.env"
+check "repo and tmux plugins left in place" test -d "$H/.dotfiles/.git" -a -d "$H/.tmux/plugins/tpm"
+
+echo "== uninstall: no backup"
+H="$WORK/home-fresh"
+check "uninstall succeeds" run_uninstall "$H" $'y'
+check "no links into the repo left" test "$(count_links "$H")" -eq 0
+check "directories left empty are removed" test ! -e "$H/.config" -a ! -e "$H/.local"
+check "bootstrap works again afterwards" run_bootstrap "$H" $'2'
+check "all $EXPECTED links back" test "$(count_links "$H")" -eq "$EXPECTED"
+
 echo
 if [[ $FAILS -eq 0 ]]; then echo "all tests passed"; else echo "$FAILS test(s) failed (last bootstrap output: $WORK/out.log)"; cat "$WORK/out.log"; exit 1; fi
