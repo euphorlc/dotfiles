@@ -49,6 +49,17 @@ Test without making changes:
 ./scripts/create-container.sh --preview
 ```
 
+## Uninstall
+
+```bash
+~/.dotfiles/scripts/uninstall.sh            # add --preview to see what it would do
+```
+
+Removes every link into the repo from your home directory (and `~/.env`), then
+offers to restore the files bootstrap backed up to `~/.dotfiles-backup/`.
+Existing files are never overwritten. The repository (`~/.dotfiles`) and tmux
+plugins (`~/.tmux/plugins`) are left in place; delete them by hand if unwanted.
+
 ## Requirements
 
 - `git`
@@ -56,6 +67,7 @@ Test without making changes:
 - `fish` (shell)
 - `starship` (prompt)
 - `tmux` (terminal multiplexer)
+- `awk` (used by the tmux plugin manager; missing on minimal Fedora: `dnf install gawk`)
 - `distrobox` (Silverblue only)
 
 ## Structure
@@ -71,6 +83,7 @@ dotfiles/
 ├── bootstrap_preview.sh     # Preview mode
 ├── scripts/
 │   ├── create-container.sh      # Create distrobox container (Silverblue)
-│   └── create-container_preview.sh
+│   ├── create-container_preview.sh
+│   └── uninstall.sh             # Remove links, restore backed-up files
 ├── ...
 ```

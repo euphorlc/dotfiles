@@ -7,6 +7,7 @@
 ### Manual tests pending
 
 - [ ] Verify tmux save/restore on a real machine: `tmux kill-server`, start tmux (plugins install), `Prefix + C-s` shows "Tmux environment saved!", `Prefix + C-r` restores. Existing containers need `sudo dnf install -y gawk` first
+- [ ] Try `scripts/uninstall.sh --preview` (then a real uninstall + bootstrap) on a test machine
 - [ ] Verify quick fixes on a real machine: `Ctrl+L` clears, `l` lists in columns, no `Esc` delay in fish, mars shows the two-line bracket prompt
 
 ### Starship
@@ -18,7 +19,6 @@
 - [ ] Add Git configuration (.gitconfig with aliases, signing, credential helper)
 - [ ] Add SSH configuration (.ssh/config.d/ templates)
 - [ ] Add health check script (scripts/doctor.sh)
-- [ ] Add uninstall script (scripts/uninstall.sh): `stow -D`, then offer to restore the latest `~/.dotfiles-backup/<timestamp>/`
 - [ ] Create Kilo skill for AI-assisted theme creation (.kilo/skills/create-theme/)
 
 ## Later / Ideas
@@ -34,6 +34,7 @@
 
 ## Done
 
+- [x] `scripts/uninstall.sh`: removes links into the repo (and `~/.env`), restores the latest `~/.dotfiles-backup/` without overwriting anything; `--preview`; covered by CI (preview, decline, restore with a skipped item, no backup, re-bootstrap)
 - [x] tmux: resurrect/continuum were never installed, so `Prefix + C-s`/`C-r` did nothing. The auto-install ran TPM's `install_plugins` before `TMUX_PLUGIN_MANAGER_PATH` was set and silently aborted; now the variable is set first and missing plugins are installed on every server start (~35 ms when nothing is missing). Also: TPM needs `awk`, missing on minimal Fedora, so containers now install `gawk`. CI checks the plugins install and the keys are bound
 - [x] First CI run passed on GitHub (ubuntu-24.04): conflict backup / old-link pruning verified with stow 2.3.1 in throwaway HOMEs
 - [x] CI (`.github/workflows/ci.yml`): `bash -n` + shellcheck, `fish -n`, TOML parse, `build-starship-themes.sh --check`, and `scripts/test-bootstrap.sh` (end-to-end bootstrap in throwaway HOMEs: stow allowlist, fresh/repeat install, prune, conflict backup/decline, tmux themes resolve)

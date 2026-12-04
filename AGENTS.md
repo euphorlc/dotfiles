@@ -31,6 +31,7 @@ dotfiles/
 │   ├── build-starship-themes.sh      # Generate starship_<name>.toml from base + palette
 │   ├── create-container.sh           # Create distrobox container (Silverblue)
 │   ├── create-container_preview.sh   # Dry-run preview for create-container.sh
+│   ├── uninstall.sh                  # Remove links into the repo, restore latest backup
 │   └── test-bootstrap.sh             # End-to-end bootstrap test in throwaway HOMEs (CI)
 ├── .github/workflows/ci.yml  # CI: shellcheck, syntax checks, bootstrap test
 ├── .stow-local-ignore        # Stow ignore patterns
@@ -95,6 +96,15 @@ Version notes: `pane-colours`/`cursor-colour` need tmux 3.3+ and `copy-mode-posi
 6. Runs `stow --no-folding -t $HOME .` to symlink all files individually
 
 Preview mode: `bootstrap.sh --preview` runs without mutations.
+
+## Uninstall
+
+`scripts/uninstall.sh [--preview]` (repo defaults to the one the script lives in; override with `DOTFILES_DIR`):
+
+1. Removes every link in `$HOME` that points into the repo (same non-recursive scan as bootstrap's pruning: `$HOME` plus the repo's directories), removing parent dirs left empty, and `~/.env` if it holds only a theme name. Asks `[Y/n]` first; `n` exits 1 with nothing changed.
+2. Offers to restore the newest `~/.dotfiles-backup/<timestamp>/`: moves each entry back unless something exists at that path again (then it is skipped and stays in the backup). An emptied backup directory is removed; older backups are left alone.
+
+It never deletes the repo or `~/.tmux/plugins`. No `_preview.sh` twin: it uses the `--preview` flag only.
 
 ## Conventional Commits
 
